@@ -1,10 +1,10 @@
 {
-  "versao": "1.2",
+  "versao": "1.3",
   "data": "2026-12-22",
   "novidades": [
-    "WhatsApp do cliente com mensagem pronta",
-    "Total recebido separado do que falta receber",
-    "Botão para marcar um serviço como pago"
+    "Recibo e ordem de serviço em PDF",
+    "Dados da loja e garantia nos Ajustes",
+    "Número em cada ordem de serviço"
   ],
   "apk": 1
 }

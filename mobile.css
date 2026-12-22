@@ -57,3 +57,20 @@ td .pay-due{color:#a86200;font-weight:800}[data-theme=dark] td .pay-due{color:#f
   .report-stats{grid-template-columns:1fr 1fr;gap:10px}.report-stats>div{padding:16px}.report-stats>div:first-child{grid-column:1/-1}.report-stats strong{font-size:20px}
   #serviceTable td:nth-child(7){grid-column:1/-1;grid-row:5;display:flex;justify-content:flex-end;gap:6px}
 }
+
+.shop-actions{margin-top:18px}
+#receipt{display:none}
+@media print{
+  .modal{display:none!important}
+  body.receipt-print .app-shell{display:none!important}
+  body.receipt-print #receipt{display:block;color:#111;font-size:13px;line-height:1.5}
+  #receipt header{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:18px}
+  #receipt h1{font-size:22px;margin:0 0 4px}#receipt h2{font-size:17px;margin:0 0 4px}#receipt p{margin:0}
+  .receipt-number{text-align:right;white-space:nowrap}
+  #receipt table{display:table;min-width:0;width:100%}#receipt tr{display:table-row}
+  #receipt :is(th,td){display:table-cell;padding:8px 6px;border:0;border-bottom:1px solid #ddd;font:13px/1.5 Manrope,Arial,sans-serif;text-align:left;vertical-align:top;letter-spacing:0;background:none;overflow-wrap:anywhere}
+  #receipt th{width:150px;color:#555}
+  .receipt-total{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid #111;border-radius:8px;padding:14px 16px;margin:20px 0 14px;break-inside:avoid}
+  .receipt-total strong{font-size:21px;white-space:nowrap}
+  .receipt-sign{width:280px;margin:64px auto 0;border-top:1px solid #111;padding-top:6px;text-align:center;break-inside:avoid}
+}

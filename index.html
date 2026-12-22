@@ -95,6 +95,17 @@
           </div>
         </section>
         <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">RECIBO</p><h2>Dados da loja</h2></div></div>
+          <p class="data-text">Aparecem no recibo e na ordem de serviço em PDF. Ficam só neste aparelho: preencha também no outro.</p>
+          <form id="shopForm"><div class="form-grid">
+            <label class="full">Nome da loja <b>*</b><input id="shopName" required maxlength="80" autocomplete="organization"></label>
+            <label>CNPJ ou CPF <input id="shopDocument" maxlength="40" placeholder="Opcional" autocomplete="off"></label>
+            <label>Telefone <input id="shopPhone" type="tel" maxlength="40" placeholder="Opcional" autocomplete="off"></label>
+            <label class="full">Endereço <input id="shopAddress" maxlength="160" placeholder="Opcional" autocomplete="off"></label>
+            <label>Garantia em dias <input id="shopWarranty" type="number" inputmode="numeric" min="0" max="3650" step="1" required></label>
+          </div><div class="data-actions shop-actions"><button type="submit" class="primary-btn">Salvar dados da loja</button></div></form>
+        </section>
+        <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">VERSÃO <span id="appVersion"></span></p><h2>Atualizações</h2></div></div>
           <p class="data-text" id="updateStatus" role="status">Toque no botão para procurar uma versão nova.</p>
           <div id="newsBox" hidden><span class="settings-label" id="newsTitle"></span><ul class="update-news" id="updateNews"></ul></div>
@@ -122,10 +133,12 @@
       </section>
     </main>
   </div>
+  <div id="receipt"></div>
   <div id="toast" class="toast"></div>
   <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
   <script src="cobranca.js"></script>
   <script src="app.js"></script>
+  <script src="recibo.js"></script>
   <script src="cloud.js"></script>
   <script src="pwa.js"></script>
   <script src="atualizar.js"></script>

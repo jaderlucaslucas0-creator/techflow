@@ -43,7 +43,8 @@ const payNote = x => isDue(x) ? '<div class="sub pay-due">A receber</div>' : '';
 function modalExtras(x) {
   const methods = $$('#payment option').map(o => o.value).filter(v => v !== 'Pendente');
   return (waLink(x, 'wa-btn', 'Chamar no WhatsApp') || '<button type="button" class="secondary-btn" id="addPhone">Cadastrar WhatsApp do cliente</button>')
-    + (x.payment === 'Pendente' ? `<div class="pay-box"><label for="payMethod">Pagamento pendente. O cliente pagou com:</label><div><select id="payMethod">${methods.map(m => `<option>${esc(m)}</option>`).join('')}</select><button type="button" class="primary-btn" id="markPaid">Marcar como pago</button></div></div>` : '');
+    + (x.payment === 'Pendente' ? `<div class="pay-box"><label for="payMethod">Pagamento pendente. O cliente pagou com:</label><div><select id="payMethod">${methods.map(m => `<option>${esc(m)}</option>`).join('')}</select><button type="button" class="primary-btn" id="markPaid">Marcar como pago</button></div></div>` : '')
+    + `<button type="button" class="secondary-btn" id="receiptBtn">${isPaid(x) ? 'Gerar recibo em PDF' : 'Gerar ordem de serviço em PDF'}</button>`;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
