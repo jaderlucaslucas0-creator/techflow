@@ -46,6 +46,8 @@
         <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">REGISTRO DE PONTO</p><h2>Ponto de hoje</h2></div><button type="button" class="text-btn" data-goto="punches">Ver ponto →</button></div>
           <div class="punch-today" id="punchToday"></div>
           <div class="punch-foot"><span id="punchSum"></span><button type="button" class="primary-btn" id="punchOpen">Bater ponto</button></div></section>
+        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">ACESSO REMOTO</p><h2>AnyDesk</h2></div></div>
+          <form id="remoteForm" class="remote-form"><input id="remoteId" maxlength="61" placeholder="Número do cliente (opcional)" aria-label="Número do AnyDesk do cliente" autocomplete="off"><button type="submit" class="primary-btn" id="remoteOpen">Abrir AnyDesk</button></form></section>
         <div class="dashboard-grid">
           <section class="panel equipment-panel"><div class="panel-head"><div><p class="eyebrow">RESUMO OPERACIONAL</p><h2>Por tipo de equipamento</h2></div></div><div class="equipment-summary" id="equipmentSummary"></div></section>
           <section class="panel"><div class="panel-head"><div><p class="eyebrow">ATIVIDADE RECENTE</p><h2>Últimos serviços</h2></div><button class="text-btn" data-goto="services">Ver todos →</button></div><div id="recentServices" class="recent-list"></div></section>

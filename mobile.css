@@ -135,3 +135,5 @@ td .pay-due{color:#a86200;font-weight:800}[data-theme=dark] td .pay-due{color:#f
 .primary-btn,.secondary-btn,.text-btn,input,select,textarea{font-family:Manrope,Arial,sans-serif}
 .remote-box{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.remote-box strong{font-size:22px;letter-spacing:.5px;overflow-wrap:anywhere}.remote-box p{margin:0;font-size:12px;font-weight:500;line-height:1.5;color:var(--muted)}
 .remote-box :is(a,button){display:flex;align-items:center;justify-content:center;min-height:46px;text-decoration:none}
+.remote-form{display:flex;flex-wrap:wrap;gap:10px}.remote-form input{flex:1 1 200px;min-width:0;width:auto}.remote-form button{flex:0 1 auto;min-height:46px}
+@media screen and (max-width:700px){.remote-form button{flex:1 1 140px}}

@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final String HOST = "jaderlucaslucas0-creator.github.io";
     private static final String HOME = "https://" + HOST + "/techflow/";
+    private static final String ANYDESK = "com.anydesk.anydeskandroid";
     private static final int PICK_FILE = 1, SAVE_FILE = 2;
 
     private WebView web;
@@ -85,6 +86,11 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean open(Intent i) {
+        try { startActivity(i); return true; }
+        catch (ActivityNotFoundException | SecurityException e) { return false; }
+    }
+
     private void toast(String text) {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show();
     }
@@ -111,6 +117,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void copiar(String text) {
             runOnUiThread(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("TechFlow", text)));
+        }
+
+        /** Lido por atualizar.js para saber se há aplicativo novo. */
+        @JavascriptInterface
+        public int versao() {
+            return BuildConfig.VERSION_CODE;
+        }
+
+        /** Chama o número no AnyDesk; se ele não aceitar o link, só abre. O número vai copiado. Sem o AnyDesk, abre a loja. */
+        @JavascriptInterface
+        public void anydesk(String id) {
+            boolean call = id != null && id.matches("[0-9]{9,10}|[\\w.-]{1,40}@[\\w-]{1,20}");
+            if (call) copiar(id);
+            runOnUiThread(() -> {
+                if (call && open(new Intent(Intent.ACTION_VIEW, Uri.parse("anydesk:" + id)).setPackage(ANYDESK))) return;
+                Intent app = getPackageManager().getLaunchIntentForPackage(ANYDESK);
+                if (app != null && open(app)) {
+                    if (call) toast("Número copiado. Cole no AnyDesk.");
+                    return;
+                }
+                toast("Instale o AnyDesk para continuar.");
+                open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + ANYDESK)));
+            });
         }
     }
 
