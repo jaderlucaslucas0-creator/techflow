@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Abre pela cópia local e busca a versão nova em segundo plano (vale na próxima abertura).
-const CACHE = 'techflow-1.3';
+const CACHE = 'techflow-1.4';
 const FILES = ['./', 'style.css', 'dark.css', 'mobile.css', 'cobranca.js', 'recibo.js', 'app.js', 'cloud.js', 'theme.js', 'pwa.js', 'atualizar.js', 'copias.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1'; // mesma versão de cloud.js

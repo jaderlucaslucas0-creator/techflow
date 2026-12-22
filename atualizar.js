@@ -1,7 +1,7 @@
 // Atualizações do app. Ao publicar uma versão nova, mude o número em três lugares:
 // APP_VERSION aqui, "versao" em versao.json e CACHE em sw.js.
 // "apk" em versao.json só aumenta quando o aplicativo Android precisa ser baixado de novo.
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 const APK_URL = 'https://github.com/jaderlucaslucas0-creator/techflow/releases/latest/download/TechFlow.apk';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,8 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Espera o service worker novo guardar todos os arquivos e só então recarrega.
-  async function update() {
-    if (($('#clientName').value || $('#serviceDescription').value) && !confirm('Há um serviço sendo preenchido que ainda não foi salvo. Atualizar mesmo assim?')) return;
+  async function update(auto = false) {
+    if (!auto && (($('#clientName').value || $('#serviceDescription').value) && !confirm('Há um serviço sendo preenchido que ainda não foi salvo. Atualizar mesmo assim?'))) return;
     button.disabled = true;
     status.textContent = 'Atualizando…';
     try {
@@ -49,7 +49,14 @@ document.addEventListener('DOMContentLoaded', () => {
           look();
         });
       }
+      if (auto && busy()) { // começou a usar o app durante o download: troca depois
+        sessionStorage.removeItem('techflow-tried');
+        status.textContent = `Versão ${available.versao} disponível`;
+        button.disabled = false;
+        return;
+      }
       sessionStorage.setItem('techflow-updating', available.versao);
+      if (auto) sessionStorage.setItem('techflow-view', $('.view.active').id);
       location.reload();
     } catch (err) {
       console.error(err);
@@ -58,15 +65,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  button.onclick = () => available ? update() : check(true);
+  button.onclick = () => available ? update() : check(true); // o botão continua servindo para atualizar na hora
   $('#apkUpdate').onclick = () => { location.href = APK_URL; };
 
   const target = sessionStorage.getItem('techflow-updating');
   sessionStorage.removeItem('techflow-updating');
+  const view = sessionStorage.getItem('techflow-view');
+  sessionStorage.removeItem('techflow-view');
   if (target) {
-    go('settings');
-    toast(target === APP_VERSION ? `Atualizado para a versão ${APP_VERSION}.` : 'A versão nova ainda está chegando. Tente de novo em alguns minutos.');
+    go(view || 'settings');
+    if (target === APP_VERSION || !view) toast(target === APP_VERSION ? `Atualizado para a versão ${APP_VERSION}.` : 'A versão nova ainda está chegando. Tente de novo em alguns minutos.');
   }
-  check(false);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !button.disabled) check(false); });
+
+  // Atualização automática: cada aparelho procura a versão nova ao abrir, ao voltar para o app e a cada 2 minutos.
+  // Só troca com o app parado, para não perder o que está sendo digitado nem interromper impressão ou restauração.
+  const IDLE = 60000, RETRY = 10 * 60000;
+  let touched = performance.now(), dirty = false, waitUntil = 0;
+  ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { touched = performance.now(); }, true));
+  document.addEventListener('input', e => { if (e.target.closest('#serviceForm, #shopForm, #joinForm')) dirty = true; });
+  $('#serviceForm').addEventListener('reset', () => { dirty = false; });
+  ['#shopForm', '#joinForm'].forEach(f => $(f).addEventListener('submit', () => { dirty = false; }));
+  document.addEventListener('click', e => {
+    if (e.target.closest('#importData, #exportData, #printReport, #receiptBtn')) waitUntil = performance.now() + 2 * IDLE;
+  }, true);
+  const busy = () => dirty || $('#serviceId').value || $('#serviceModal').classList.contains('open') || performance.now() < waitUntil;
+  async function autoUpdate(returned) {
+    if (document.hidden || button.disabled) return;
+    await check(false);
+    if (!available || busy() || (!returned && performance.now() - touched < IDLE)) return;
+    // Se a versão nova ainda não chegou ao servidor, espera antes de tentar outra vez (evita recarregar sem parar).
+    const tried = JSON.parse(sessionStorage.getItem('techflow-tried') || '{}');
+    if (tried.version === available.versao && Date.now() - tried.at < RETRY) return;
+    sessionStorage.setItem('techflow-tried', JSON.stringify({ version: available.versao, at: Date.now() }));
+    update(true);
+  }
+  autoUpdate(true);
+  document.addEventListener('visibilitychange', () => autoUpdate(true));
+  window.addEventListener('online', () => autoUpdate(false));
+  setInterval(() => autoUpdate(false), 2 * IDLE);
 });

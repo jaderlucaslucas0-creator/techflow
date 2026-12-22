@@ -1,10 +1,10 @@
 {
-  "versao": "1.3",
+  "versao": "1.4",
   "data": "2026-12-22",
   "novidades": [
+    "Celular e computador se atualizam sozinhos",
     "Recibo e ordem de serviço em PDF",
-    "Dados da loja e garantia nos Ajustes",
-    "Número em cada ordem de serviço"
+    "WhatsApp do cliente e valores a receber"
   ],
   "apk": 1
 }
