@@ -177,6 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.currentTarget.textContent = show ? 'Ocultar' : 'Mostrar';
   };
   const copy = async (text, message) => {
+    if (window.TechFlowAndroid) { TechFlowAndroid.copiar(text); return toast(message); }
     try { await navigator.clipboard.writeText(text); toast(message); }
     catch { $('#syncCode').type = 'text'; $('#syncCode').select(); toast('Copie o código selecionado.'); }
   };

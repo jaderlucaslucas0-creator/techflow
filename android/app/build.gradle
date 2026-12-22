@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' version '8.11.1' }
+
+android {
+    namespace 'br.techflow.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.techflow.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // A chave fica nos segredos do GitHub. Precisa ser sempre a mesma, senão o Android recusa a atualização.
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'ausente.p12')
+            storeType 'PKCS12'
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'techflow'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

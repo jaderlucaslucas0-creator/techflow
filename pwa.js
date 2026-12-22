@@ -29,10 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#exportData').onclick = () => {
     const data = { app: 'techflow', version: 1, exportedAt: new Date().toISOString(), services: state.services };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const name = `techflow-backup-${localToday()}.json`, json = JSON.stringify(data, null, 2);
+    if (window.TechFlowAndroid) return TechFlowAndroid.salvar(name, json); // aplicativo Android (pasta android/)
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `techflow-backup-${localToday()}.json`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
