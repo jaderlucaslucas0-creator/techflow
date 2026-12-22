@@ -54,6 +54,7 @@ const cloud = {
   _data(x) {
     return {
       ...Object.fromEntries(TEXT_FIELDS.map(k => [k, String(x[k] ?? '')])),
+      ...(x.phone ? { phone: String(x.phone) } : {}),
       amount: Number(x.amount) || 0, updatedAt: Number(x.updatedAt) || 0, createdAt: Number(x.createdAt) || 0
     };
   }
@@ -79,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   const services = code => F.collection(db, 'oficinas', code, 'servicos');
-  const toService = d => ({ ...d.data(), id: d.id, uid: d.id });
+  const toService = d => ({ phone: '', ...d.data(), id: d.id, uid: d.id });
   cloud._doc = (id, code = cloud.code) => F.doc(db, 'oficinas', code, 'servicos', id);
   cloud._write = fill => {
     const batch = F.writeBatch(db);

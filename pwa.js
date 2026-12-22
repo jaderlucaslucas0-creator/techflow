@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Aceita somente campos conhecidos; o identificador é o uid.
   function readBackup(data) {
     if (data?.app !== 'techflow' || !Array.isArray(data.services)) throw new Error('Formato desconhecido');
-    const text = ['uid', 'clientName', 'equipment', 'model', 'defect', 'serviceDescription', 'parts',
+    const text = ['uid', 'clientName', 'phone', 'equipment', 'model', 'defect', 'serviceDescription', 'parts',
       'payment', 'status', 'entryDate', 'deliveryDate'];
     const statuses = ['Em andamento', 'Aguardando peça', 'Concluído', 'Entregue'];
     return data.services.map(s => {

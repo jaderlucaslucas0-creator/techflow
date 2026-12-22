@@ -39,7 +39,8 @@
           <article class="stat-card"><div class="stat-icon cyan">▤</div><div><span>Total de serviços</span><strong id="totalServices">0</strong><small>Ordens registradas</small></div></article>
           <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Concluídos</span><strong id="completedServices">0</strong><small>Prontos para entrega</small></div></article>
           <article class="stat-card"><div class="stat-icon amber">◌</div><div><span>Em andamento</span><strong id="ongoingServices">0</strong><small>Em execução agora</small></div></article>
-          <article class="stat-card highlight"><div class="stat-icon navy">R$</div><div><span>Total recebido</span><strong id="totalRevenue">R$ 0,00</strong><small>Serviços concluídos / entregues</small></div></article>
+          <article class="stat-card highlight"><div class="stat-icon navy">R$</div><div><span>Total recebido</span><strong id="totalRevenue">R$ 0,00</strong><small>Concluídos e já pagos</small></div></article>
+          <button type="button" class="stat-card due-card" id="dueCard"><div class="stat-icon amber">!</div><div><span>A receber</span><strong id="totalDue">R$ 0,00</strong><small id="dueCount">Ninguém devendo</small></div></button>
         </div>
         <div class="dashboard-grid">
           <section class="panel equipment-panel"><div class="panel-head"><div><p class="eyebrow">RESUMO OPERACIONAL</p><h2>Por tipo de equipamento</h2></div></div><div class="equipment-summary" id="equipmentSummary"></div></section>
@@ -54,6 +55,7 @@
           <div class="form-section-title">Dados do atendimento</div>
           <div class="form-grid">
             <label class="full">Nome do cliente <b>*</b><input id="clientName" required placeholder="Digite o nome do cliente" autocomplete="off"></label>
+            <label class="full">WhatsApp do cliente <input id="phone" type="tel" inputmode="tel" maxlength="25" placeholder="Ex.: (11) 91234-5678 (opcional)" autocomplete="off"></label>
             <label>Tipo de equipamento <b>*</b><select id="equipment" required><option value="Computador">Computador</option><option value="Notebook">Notebook</option><option value="Impressora">Impressora</option><option value="Serviço prestado">Serviço prestado</option></select></label>
             <label>Marca / modelo <input id="model" placeholder="Ex.: Dell Inspiron 15"></label>
             <label class="full">Defeito informado <textarea id="defect" placeholder="Descreva o problema relatado pelo cliente"></textarea></label>
@@ -63,7 +65,7 @@
             <label class="full">Serviço prestado <b>*</b><textarea id="serviceDescription" required placeholder="Descreva o serviço realizado, diagnóstico e solução aplicada"></textarea></label>
             <label class="full">Peças utilizadas <input id="parts" placeholder="Ex.: SSD 480GB, cabo flat (opcional)"></label>
             <label>Valor do serviço <div class="money-input"><span>R$</span><input id="amount" type="number" min="0" step="0.01" placeholder="0,00"></div></label>
-            <label>Forma de pagamento <select id="payment"><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option><option value="Transferência">Transferência</option><option value="Pendente">Pendente</option></select></label>
+            <label>Forma de pagamento <select id="payment"><option value="Pendente">Ainda não pagou (pendente)</option><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option><option value="Transferência">Transferência</option></select></label>
             <label>Status <select id="status"><option value="Em andamento">Em andamento</option><option value="Aguardando peça">Aguardando peça</option><option value="Concluído">Concluído</option><option value="Entregue">Entregue</option></select></label>
             <label>Data de entrada <b>*</b><input id="entryDate" type="date" required></label>
             <label>Data de entrega <input id="deliveryDate" type="date"></label>
@@ -74,14 +76,14 @@
 
       <section id="services" class="view">
         <div class="section-heading"><div><p class="eyebrow">ORDENS DE SERVIÇO</p><h2>Serviços registrados</h2></div><button class="primary-btn" data-goto="new-service">＋ Novo serviço</button></div>
-        <div class="panel filters"><div class="filter-search">⌕<input id="searchService" placeholder="Pesquisar por nome do cliente"></div><select id="filterEquipment"><option value="">Todos os equipamentos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option></select><select id="filterStatus"><option value="">Todos os status</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select><input id="filterStart" type="date" title="Data inicial"><input id="filterEnd" type="date" title="Data final"></div>
+        <div class="panel filters"><div class="filter-search">⌕<input id="searchService" placeholder="Pesquisar por nome do cliente"></div><select id="filterEquipment"><option value="">Todos os equipamentos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option></select><select id="filterStatus"><option value="">Todos os status</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select><select id="filterPayment" aria-label="Pagamento"><option value="">Todos os pagamentos</option><option value="due">A receber</option><option value="paid">Recebidos</option></select><input id="filterStart" type="date" title="Data inicial"><input id="filterEnd" type="date" title="Data final"></div>
         <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>STATUS</th><th>DATA</th><th></th></tr></thead><tbody id="serviceTable"></tbody></table></div><div id="emptyServices" class="empty-state"><div>◫</div><h3>Nenhum serviço encontrado</h3><p>Registre uma ordem de serviço para começar.</p></div></div>
       </section>
 
       <section id="reports" class="view">
         <div class="section-heading"><div><p class="eyebrow">ANÁLISE FINANCEIRA</p><h2>Relatórios de serviços</h2></div><button id="printReport" class="primary-btn">◷ Gerar / imprimir PDF</button></div>
         <div class="panel report-filters"><div class="filter-field"><label>Período inicial</label><input id="reportStart" type="date"></div><div class="filter-field"><label>Período final</label><input id="reportEnd" type="date"></div><div class="filter-field"><label>Cliente</label><input id="reportClient" placeholder="Todos os clientes"></div><div class="filter-field"><label>Equipamento</label><select id="reportEquipment"><option value="">Todos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option></select></div><div class="filter-field"><label>Status</label><select id="reportStatus"><option value="">Todos</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select></div></div>
-        <div id="reportPrintArea"><div class="report-header print-only"><h1>TechFlow · Relatório de Serviços</h1><p id="reportPrintDate"></p></div><div class="report-stats"><div><span>Quantidade de serviços</span><strong id="reportCount">0</strong></div><div><span>Total recebido</span><strong id="reportRevenue">R$ 0,00</strong></div></div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>DATA</th></tr></thead><tbody id="reportTable"></tbody></table></div><div id="emptyReport" class="empty-state"><div>◔</div><h3>Sem dados para este relatório</h3><p>Ajuste os filtros ou registre novos serviços.</p></div></div></div>
+        <div id="reportPrintArea"><div class="report-header print-only"><h1>TechFlow · Relatório de Serviços</h1><p id="reportPrintDate"></p></div><div class="report-stats"><div><span>Quantidade de serviços</span><strong id="reportCount">0</strong></div><div><span>Total recebido</span><strong id="reportRevenue">R$ 0,00</strong></div><div><span>A receber</span><strong id="reportDue">R$ 0,00</strong></div></div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>DATA</th></tr></thead><tbody id="reportTable"></tbody></table></div><div id="emptyReport" class="empty-state"><div>◔</div><h3>Sem dados para este relatório</h3><p>Ajuste os filtros ou registre novos serviços.</p></div></div></div>
       </section>
       <section id="settings" class="view">
         <section class="panel settings-panel">
@@ -121,7 +123,8 @@
     </main>
   </div>
   <div id="toast" class="toast"></div>
-  <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
+  <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
+  <script src="cobranca.js"></script>
   <script src="app.js"></script>
   <script src="cloud.js"></script>
   <script src="pwa.js"></script>

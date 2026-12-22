@@ -1,11 +1,10 @@
 {
-  "versao": "1.1",
+  "versao": "1.2",
   "data": "2026-12-22",
   "novidades": [
-    "Nova parte de Atualizações nos Ajustes",
-    "Backup automático todo dia, com recuperação de serviços excluídos",
-    "Modo claro e escuro",
-    "Sincronização entre celular e computador"
+    "WhatsApp do cliente com mensagem pronta",
+    "Total recebido separado do que falta receber",
+    "Botão para marcar um serviço como pago"
   ],
   "apk": 1
 }
