@@ -1,12 +1,12 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Abre pela cópia local e busca a versão nova em segundo plano (vale na próxima abertura).
-const CACHE = 'techflow-v1';
+const CACHE = 'techflow-v2';
 const FILES = ['./', 'style.css', 'auth.css', 'mobile.css', 'app.js', 'auth.js', 'pwa.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
