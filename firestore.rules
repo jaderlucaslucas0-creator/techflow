@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /oficinas/{codigo}/servicos/{id} {
+      allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
+      allow create, update: if codigo.matches('^[0-9a-f]{32}$') && id.size() <= 64 && request.resource.data.keys().hasOnly(['clientName', 'equipment', 'model', 'defect', 'serviceDescription', 'parts', 'payment', 'status', 'entryDate', 'deliveryDate', 'amount', 'updatedAt', 'createdAt']) && request.resource.data.clientName is string && request.resource.data.amount is number;
+    }
+  }
+}

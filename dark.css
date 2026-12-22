@@ -1,0 +1,32 @@
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:480px}
+.theme-options label{display:grid;place-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.theme-options label:has(:checked){border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.theme-options label:has(:focus-visible){outline:2px solid var(--cyan);outline-offset:3px}
+.theme-options input{position:absolute;opacity:0;width:1px;height:1px}.theme-options span{font-size:20px}
+.settings-panel{max-width:880px;margin-bottom:17px}
+.code-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.code-row input{flex:1 1 230px;width:auto;min-width:0}
+.settings-label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+@media screen{
+  [data-theme=dark]{color-scheme:dark;--bg:#0b1220;--panel:#131d30;--ink:#e8eefb;--muted:#9aa8c2;--line:#24324d;--navy:#070f1f;--blue:#3b82ff}
+  [data-theme=dark] :is(input,select,textarea){background:#0e1727;border-color:#2c3c5b}
+  [data-theme=dark] :is(input,textarea)::placeholder{color:#7889a8}
+  [data-theme=dark] :is(input,select,textarea):focus{box-shadow:0 0 0 3px #3b82ff40}
+  [data-theme=dark] :is(.form-grid label,.settings-label){color:#c3cfe6}
+  [data-theme=dark] :is(.money-input,.filter-search){border-color:#2c3c5b;background:#0e1727}
+  [data-theme=dark] .money-input span{background:#1a2740;border-color:#2c3c5b}
+  [data-theme=dark] :is(.secondary-btn,.today){background:#1e2c47;color:#cfdaf0}
+  [data-theme=dark] :is(.primary-btn,.install-btn){background:#1f66e5}
+  [data-theme=dark] th{background:#18243b;color:#9aa8c2}
+  [data-theme=dark] .bar{background:#22304b}
+  [data-theme=dark] .modal-card{background:var(--panel)}
+  [data-theme=dark] .modal{background:#000a}
+  [data-theme=dark] .toast{background:#27406e}
+  [data-theme=dark] .highlight{border-color:#2f5596}
+  [data-theme=dark] .stat-card small{color:#8695b1}
+  [data-theme=dark] .icon-btn{color:#a9b7d2}
+  [data-theme=dark] :is(.cyan,.equipment-icon){background:#0d3348;color:#4fd4ff}
+  [data-theme=dark] .green,[data-theme=dark] .badge.concluído{background:#0c3a2d;color:#4fe0ae}
+  [data-theme=dark] .amber,[data-theme=dark] .badge.aguardando-peça{background:#40300f;color:#ffc65c}
+  [data-theme=dark] .navy,[data-theme=dark] .badge.em-andamento{background:#17305f;color:#8fb8ff}
+  [data-theme=dark] .badge.entregue{background:#33265c;color:#c4acff}
+}

@@ -8,8 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="auth.css" />
   <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="dark.css" />
+  <script src="theme.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -17,10 +18,6 @@
   <meta name="apple-mobile-web-app-title" content="TechFlow" />
 </head>
 <body>
-  <section id="loginScreen" class="login-screen">
-    <div class="login-visual"><div class="login-brand"><span class="brand-mark">✦</span> tech<span>flow</span></div><div class="login-copy"><p>GESTÃO DE OFICINA</p><h1>Sua assistência técnica,<br><em>sob controle.</em></h1><span>Organize serviços, acompanhe resultados e mantenha sua operação sempre em movimento.</span></div><div class="login-orbit orbit-a"></div><div class="login-orbit orbit-b"></div></div>
-    <div class="login-form-wrap"><form id="loginForm" class="login-form"><div class="login-mobile-brand"><span class="brand-mark">✦</span> tech<span>flow</span></div><p class="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p class="login-subtitle">Entre para acessar sua central de serviços.</p><label>Usuário<input id="loginUser" required autocomplete="username" placeholder="Digite seu usuário"></label><label>Senha<div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Digite sua senha"><button type="button" id="togglePassword" class="toggle-password" aria-label="Mostrar senha">◉</button></div></label><div class="login-options"><label class="remember"><input id="rememberLogin" type="checkbox"> Lembrar acesso</label></div><p id="loginError" class="login-error" role="alert"></p><button type="submit" class="login-btn">Entrar na plataforma <span>→</span></button><p class="login-help">Ainda não tem acesso? <button type="button" class="link-btn" data-auth-view="register">Criar conta</button></p></form><form id="registerForm" class="login-form auth-hidden"><div class="login-mobile-brand"><span class="brand-mark">✦</span> tech<span>flow</span></div><p class="eyebrow">PRIMEIRO ACESSO</p><h2>Crie sua conta</h2><p class="login-subtitle">Configure o acesso da sua assistência técnica.</p><label>Nome / responsável<input id="registerName" required autocomplete="name" placeholder="Ex.: João da Silva"></label><label>Usuário<input id="registerUser" required autocomplete="username" placeholder="Escolha um usuário"></label><label>Senha<div class="password-field"><input id="registerPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="Mínimo de 6 caracteres"><button type="button" class="toggle-password" aria-label="Mostrar senha">◉</button></div></label><label>Confirmar senha<div class="password-field"><input id="registerConfirm" type="password" minlength="6" required autocomplete="new-password" placeholder="Repita sua senha"><button type="button" class="toggle-password" aria-label="Mostrar senha">◉</button></div></label><p id="registerError" class="login-error" role="alert"></p><button type="submit" class="login-btn">Criar conta e entrar <span>→</span></button><p class="login-help">Já possui uma conta? <button type="button" class="link-btn" data-auth-view="login">Fazer login</button></p></form></div>
-  </section>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">✦</span><span>tech<span>flow</span></span></div>
@@ -30,11 +27,12 @@
         <button class="nav-link" data-view="new-service"><i>＋</i> Novo Serviço</button>
         <button class="nav-link" data-view="services"><i>▤</i> Serviços</button>
         <button class="nav-link" data-view="reports"><i>◔</i> Relatórios</button>
+        <button class="nav-link" data-view="settings"><i>⚙&#xFE0E;</i> <span>Ajustes</span></button>
       </nav>
-      <div class="side-bottom"><span class="status-dot"></span> Banco de dados local ativo</div>
+      <div class="side-bottom"><span class="status-dot pending"></span><span class="sync-status">Conectando…</span></div>
     </aside>
     <main class="main">
-      <header class="topbar"><button id="mobileMenu" class="mobile-menu">☰</button><div><p id="breadcrumb">VISÃO GERAL</p><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><div class="today" id="today"></div><button id="installBtn" class="install-btn" hidden>Instalar app</button><button id="logoutBtn" class="logout-btn" title="Sair">↪ <span>Sair</span></button></div></header>
+      <header class="topbar"><button id="mobileMenu" class="mobile-menu">☰</button><div><p id="breadcrumb">VISÃO GERAL</p><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><div class="today" id="today"></div><button id="installBtn" class="install-btn" hidden>Instalar app</button></div></header>
 
       <section id="dashboard" class="view active">
         <div class="stat-grid">
@@ -47,12 +45,6 @@
           <section class="panel equipment-panel"><div class="panel-head"><div><p class="eyebrow">RESUMO OPERACIONAL</p><h2>Por tipo de equipamento</h2></div></div><div class="equipment-summary" id="equipmentSummary"></div></section>
           <section class="panel"><div class="panel-head"><div><p class="eyebrow">ATIVIDADE RECENTE</p><h2>Últimos serviços</h2></div><button class="text-btn" data-goto="services">Ver todos →</button></div><div id="recentServices" class="recent-list"></div></section>
         </div>
-        <section class="panel data-panel">
-          <div class="panel-head"><div><p class="eyebrow">SEUS DADOS</p><h2>Backup e troca de aparelho</h2></div></div>
-          <p class="data-text">Os serviços ficam guardados somente neste aparelho. Baixe um backup com frequência e use o arquivo para levar os dados a outro celular ou computador.</p>
-          <div class="data-actions"><button type="button" class="primary-btn" id="exportData">Baixar backup</button><button type="button" class="secondary-btn" id="importData">Restaurar backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
-          <p class="data-text" id="iosHint" style="margin:16px 0 0" hidden>Para instalar no iPhone ou iPad: abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
-        </section>
       </section>
 
       <section id="new-service" class="view">
@@ -91,12 +83,38 @@
         <div class="panel report-filters"><div class="filter-field"><label>Período inicial</label><input id="reportStart" type="date"></div><div class="filter-field"><label>Período final</label><input id="reportEnd" type="date"></div><div class="filter-field"><label>Cliente</label><input id="reportClient" placeholder="Todos os clientes"></div><div class="filter-field"><label>Equipamento</label><select id="reportEquipment"><option value="">Todos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option></select></div><div class="filter-field"><label>Status</label><select id="reportStatus"><option value="">Todos</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select></div></div>
         <div id="reportPrintArea"><div class="report-header print-only"><h1>TechFlow · Relatório de Serviços</h1><p id="reportPrintDate"></p></div><div class="report-stats"><div><span>Quantidade de serviços</span><strong id="reportCount">0</strong></div><div><span>Total recebido</span><strong id="reportRevenue">R$ 0,00</strong></div></div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>DATA</th></tr></thead><tbody id="reportTable"></tbody></table></div><div id="emptyReport" class="empty-state"><div>◔</div><h3>Sem dados para este relatório</h3><p>Ajuste os filtros ou registre novos serviços.</p></div></div></div>
       </section>
+      <section id="settings" class="view">
+        <section class="panel settings-panel">
+          <div class="panel-head"><div><p class="eyebrow">APARÊNCIA</p><h2>Modo claro ou escuro</h2></div></div>
+          <div class="theme-options" role="radiogroup" aria-label="Tema do aplicativo">
+            <label><input type="radio" name="theme" value="light"><span>☀&#xFE0E;</span>Claro</label>
+            <label><input type="radio" name="theme" value="dark"><span>☾</span>Escuro</label>
+            <label><input type="radio" name="theme" value="auto"><span>◐</span>Automático</label>
+          </div>
+        </section>
+        <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">CELULAR E COMPUTADOR</p><h2>Sincronização</h2></div></div>
+          <p class="data-text sync-line"><span class="status-dot pending"></span><span class="sync-status">Conectando…</span></p>
+          <p class="data-text">Os serviços ficam guardados na nuvem (Google Firebase). Use o mesmo código nos seus aparelhos e o que mudar em um aparece no outro. Quem tiver o código vê e altera tudo: guarde como uma senha.</p>
+          <label class="settings-label" for="syncCode">Código deste aparelho</label>
+          <div class="code-row"><input id="syncCode" type="password" readonly autocomplete="off"><button type="button" class="secondary-btn" id="showCode">Mostrar</button><button type="button" class="primary-btn" id="copyCode">Copiar código</button><button type="button" class="secondary-btn" id="copyLink">Copiar link</button></div>
+          <form id="joinForm"><label class="settings-label" for="joinCode">Conectar a outro aparelho</label>
+          <div class="code-row"><input id="joinCode" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o código do outro aparelho"><button type="submit" class="primary-btn">Conectar</button></div></form>
+          <button type="button" class="text-btn" id="newCode">Meu código vazou: criar um novo</button>
+        </section>
+        <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">SEGURANÇA</p><h2>Backup</h2></div></div>
+          <p class="data-text">Baixe um arquivo com todos os serviços de vez em quando, por segurança.</p>
+          <div class="data-actions"><button type="button" class="primary-btn" id="exportData">Baixar backup</button><button type="button" class="secondary-btn" id="importData">Restaurar backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+          <p class="data-text" id="iosHint" style="margin:16px 0 0" hidden>Para instalar no iPhone ou iPad: abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Depois, cole o código dentro do app instalado.</p>
+        </section>
+      </section>
     </main>
   </div>
   <div id="toast" class="toast"></div>
   <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
   <script src="app.js"></script>
-  <script src="auth.js"></script>
+  <script src="cloud.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>
