@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iosHint.hidden = !isIOS || standalone;
 
   $('#exportData').onclick = () => {
-    const data = { app: 'techflow', version: 1, exportedAt: new Date().toISOString(), services: state.services };
+    const data = { app: 'techflow', version: 1, exportedAt: new Date().toISOString(), services: state.services, punches: state.punches };
     const name = `techflow-backup-${localToday()}.json`, json = JSON.stringify(data, null, 2);
     if (window.TechFlowAndroid) return TechFlowAndroid.salvar(name, json); // aplicativo Android (pasta android/)
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
@@ -45,10 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.value = '';
     if (!file) return;
     try {
-      const items = readBackup(JSON.parse(await file.text()));
+      const data = JSON.parse(await file.text()), items = readBackup(data);
       const { added, updated, done } = cloud.merge(items);
       done.catch(() => {});
       if (!cloud.ready) return;
+      cloud.mergePunches(data.punches).catch(() => {});
       toast(`Backup restaurado: ${added} novo(s), ${updated} atualizado(s).`);
     } catch (err) {
       console.error(err);

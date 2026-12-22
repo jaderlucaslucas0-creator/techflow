@@ -40,12 +40,16 @@ function printReceipt(x) {
     $('#shopName').focus();
     return toast('Preencha o nome da loja e salve. Depois gere o recibo de novo.');
   }
-  $('#receipt').innerHTML = receiptHtml(x, shop);
+  printPaper(receiptHtml(x, shop), `${isPaid(x) ? 'Recibo' : 'Ordem de serviço'} ${orderNumber(x)} - ${x.clientName}`);
+}
+// Imprime só o conteúdo recebido; o nome vira a sugestão para o PDF.
+function printPaper(html, name) {
+  $('#receipt').innerHTML = html;
   document.body.classList.add('receipt-print');
   // No Android a página é lida depois desta chamada, por isso a marca fica até a próxima impressão (só vale no papel).
   if (window.TechFlowAndroid) return TechFlowAndroid.imprimir();
-  const title = document.title; // vira o nome sugerido para o PDF
-  document.title = `${isPaid(x) ? 'Recibo' : 'Ordem de serviço'} ${orderNumber(x)} - ${x.clientName}`;
+  const title = document.title;
+  document.title = name;
   window.addEventListener('afterprint', () => {
     document.title = title;
     document.body.classList.remove('receipt-print');

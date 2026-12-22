@@ -47,6 +47,25 @@ const cloud = {
     }
     return { added, updated, done: Promise.all(commits) };
   },
+  // Grava só os horários recebidos, sem apagar os que outro aparelho registrou no mesmo dia.
+  savePunch(day, times) {
+    if (!this._check()) return false;
+    this._write(b => b.set(this._punch(day), { ...times, updatedAt: Date.now() }, { merge: true })).catch(() => {});
+    return true;
+  },
+  // Junta pontos de backup ou de outro código: completa só os horários que faltam.
+  mergePunches(days, existing = state.punches, code = this.code) {
+    const missing = Object.entries(days || {}).filter(([day]) => /^\d{4}-\d{2}-\d{2}$/.test(day)).map(([day, p]) => {
+      const now = cleanDay(existing[day]);
+      return [day, Object.fromEntries(Object.entries(cleanDay(p)).filter(([k, t]) => t && !now[k]))];
+    }).filter(([, times]) => Object.keys(times).length);
+    const commits = [];
+    for (let i = 0; i < missing.length; i += 400) {
+      const part = missing.slice(i, i + 400);
+      commits.push(this._write(b => part.forEach(([day, times]) => b.set(this._punch(day, code), { ...times, updatedAt: Date.now() }, { merge: true }))));
+    }
+    return Promise.all(commits);
+  },
   _check() {
     if (!this.ready) toast('Nada foi salvo: o banco não carregou. Verifique a internet e abra o app de novo.');
     return this.ready;
@@ -69,7 +88,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.textContent = text;
     el.parentElement.querySelector('.status-dot').classList.toggle('pending', !ok);
   });
-  let F, db, stop = null, online = false;
+  let F, db, stop = null, stopPunches = null, online = false;
   try {
     const [app, store] = await Promise.all(['app', 'firestore'].map(n => import(`${FIREBASE_SDK}/firebase-${n}.js`)));
     F = store;
@@ -82,6 +101,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const services = code => F.collection(db, 'oficinas', code, 'servicos');
   const toService = d => ({ phone: '', ...d.data(), id: d.id, uid: d.id });
   cloud._doc = (id, code = cloud.code) => F.doc(db, 'oficinas', code, 'servicos', id);
+  const punches = code => F.collection(db, 'oficinas', code, 'ponto');
+  const toPunches = snap => Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+  cloud._punch = (day, code = cloud.code) => F.doc(db, 'oficinas', code, 'ponto', day);
   cloud._write = fill => {
     const batch = F.writeBatch(db);
     fill(batch);
@@ -95,11 +117,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function connect(code) {
     stop?.();
+    stopPunches?.();
     cloud.code = code;
     localStorage.setItem(CODE_KEY, code);
     $('#syncCode').value = code;
     state.services = [];
+    state.punches = {};
     render();
+    renderPunches();
     setStatus('Conectando…', false);
     online = false;
     let first = true;
@@ -118,6 +143,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       console.error(err);
       setStatus('Erro na sincronização', false);
     });
+    stopPunches = F.onSnapshot(punches(code), { includeMetadataChanges: true }, snap => {
+      state.punches = toPunches(snap);
+      window.dispatchEvent(new CustomEvent('techflow-ponto', { detail: !snap.metadata.fromCache })); // ponto.js
+    }, err => console.error('Ponto:', err));
   }
 
   // Serviços da versão antiga, que ficavam só neste aparelho. A cópia antiga não é apagada.
@@ -142,11 +171,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!code) return toast('Código inválido. Copie o código completo do outro aparelho.');
     if (code === cloud.code) return toast('Este aparelho já usa esse código.');
     try {
-      const target = (await F.getDocsFromServer(services(code))).docs.map(toService);
+      const [target, targetPunches] = await Promise.all([
+        F.getDocsFromServer(services(code)).then(s => s.docs.map(toService)), F.getDocsFromServer(punches(code)).then(toPunches)]);
       if (!target.length && !confirm('Este código ainda não tem nenhum serviço. Confira se é o do outro aparelho. Conectar mesmo assim?')) return;
-      const mine = state.services;
-      if (mine.length && !confirm(`Os ${mine.length} serviço(s) deste aparelho serão juntados aos do outro. Continuar?`)) return;
+      const mine = state.services, myPunches = state.punches;
+      if ((mine.length || Object.keys(myPunches).length) && !confirm(`Os ${mine.length} serviço(s) e o ponto deste aparelho serão juntados aos do outro. Continuar?`)) return;
       await cloud.merge(mine, target, code).done;
+      await cloud.mergePunches(myPunches, targetPunches, code);
       connect(code);
       $('#joinCode').value = '';
       toast('Aparelho conectado.');
@@ -160,12 +191,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#newCode').onclick = async () => {
     if (!online) return toast('Conecte à internet para trocar o código.');
     if (!confirm('Criar um código novo? O atual deixa de funcionar e você terá que conectar os outros aparelhos de novo.')) return;
-    const code = newUid(), old = cloud.code, items = [...state.services];
+    const code = newUid(), old = cloud.code;
+    const items = [...state.services.map(x => [id => cloud._doc(x.id, id), cloud._data(x)]), ...Object.entries(state.punches).map(([day, p]) => [id => cloud._punch(day, id), p])];
     try {
       for (let i = 0; i < items.length; i += 200) {
-        await cloud._write(b => items.slice(i, i + 200).forEach(x => {
-          b.set(cloud._doc(x.id, code), cloud._data(x));
-          b.delete(cloud._doc(x.id, old));
+        await cloud._write(b => items.slice(i, i + 200).forEach(([ref, data]) => {
+          b.set(ref(code), data);
+          b.delete(ref(old));
         }));
       }
     } catch { return; }

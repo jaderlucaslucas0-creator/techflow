@@ -18,31 +18,16 @@ function formatPhone(phone) {
   return m ? `(${m[1]}) ${m[2]}-${m[3]}` : String(phone ?? '').trim();
 }
 
-function waMessage(x) {
-  const service = x.equipment === 'Serviço prestado', female = x.equipment === 'Impressora';
-  const item = service ? 'O serviço combinado' : `${female ? 'Sua' : 'Seu'} ${x.equipment.toLowerCase()}${x.model ? ' ' + x.model : ''}`;
-  const itemInside = item[0].toLowerCase() + item.slice(1);
-  const value = Number(x.amount) > 0 ? money.format(x.amount).replace(/\s/g, ' ') : '';
-  const due = x.payment === 'Pendente' && value;
-  const text = {
-    'Em andamento': `${item} está em ${service ? 'andamento' : 'manutenção'}. Avisaremos assim que ficar pront${female ? 'a' : 'o'}.`,
-    'Aguardando peça': `${item} está aguardando a chegada de uma peça. Avisaremos assim que ficar pront${female ? 'a' : 'o'}.`,
-    'Concluído': `${item} ${service ? 'está concluído' : `está pront${female ? 'a' : 'o'} para retirada`}.${due ? ` Valor: ${value}.` : ''}`,
-    'Entregue': due ? `Passando para lembrar do pagamento de ${value} referente a ${itemInside}.` : `Obrigado pela confiança! Qualquer dúvida sobre ${itemInside}, é só chamar.`
-  }[x.status] || '';
-  return `Olá, ${x.clientName.split(' ')[0]}! ${text}`;
-}
 const WA_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.500 19z"/><path d="M8.500 11h7M8.500 14h4.500" stroke-linecap="round"/></svg>';
-function waLink(x, className, label = '') {
-  const number = waNumber(x.phone);
-  return number ? `<a class="${className}" href="https://wa.me/${number}?text=${encodeURIComponent(waMessage(x))}" target="_blank" rel="noopener" title="Chamar no WhatsApp" aria-label="Chamar ${esc(x.clientName)} no WhatsApp">${WA_ICON}${label}</a>` : '';
+function waLink(x, className) {
+  return waNumber(x.phone) ? `<a class="${className}" href="${esc(waUrl(x, waMessage(x)))}" target="_blank" rel="noopener" title="Chamar no WhatsApp" aria-label="Chamar ${esc(x.clientName)} no WhatsApp">${WA_ICON}</a>` : '';
 }
 const payNote = x => isDue(x) ? '<div class="sub pay-due">A receber</div>' : '';
 
 // Botões do detalhe do serviço.
 function modalExtras(x) {
   const methods = $$('#payment option').map(o => o.value).filter(v => v !== 'Pendente');
-  return (waLink(x, 'wa-btn', 'Chamar no WhatsApp') || '<button type="button" class="secondary-btn" id="addPhone">Cadastrar WhatsApp do cliente</button>')
+  return messageBox(x)
     + (x.payment === 'Pendente' ? `<div class="pay-box"><label for="payMethod">Pagamento pendente. O cliente pagou com:</label><div><select id="payMethod">${methods.map(m => `<option>${esc(m)}</option>`).join('')}</select><button type="button" class="primary-btn" id="markPaid">Marcar como pago</button></div></div>` : '')
     + `<button type="button" class="secondary-btn" id="receiptBtn">${isPaid(x) ? 'Gerar recibo em PDF' : 'Gerar ordem de serviço em PDF'}</button>`;
 }
