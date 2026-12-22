@@ -27,7 +27,7 @@ const payNote = x => isDue(x) ? '<div class="sub pay-due">A receber</div>' : '';
 // Botões do detalhe do serviço.
 function modalExtras(x) {
   const methods = $$('#payment option').map(o => o.value).filter(v => v !== 'Pendente');
-  return messageBox(x)
+  return remoteBox(x) + messageBox(x)
     + (x.payment === 'Pendente' ? `<div class="pay-box"><label for="payMethod">Pagamento pendente. O cliente pagou com:</label><div><select id="payMethod">${methods.map(m => `<option>${esc(m)}</option>`).join('')}</select><button type="button" class="primary-btn" id="markPaid">Marcar como pago</button></div></div>` : '')
     + `<button type="button" class="secondary-btn" id="receiptBtn">${isPaid(x) ? 'Gerar recibo em PDF' : 'Gerar ordem de serviço em PDF'}</button>`;
 }

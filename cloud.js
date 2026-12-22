@@ -74,6 +74,7 @@ const cloud = {
     return {
       ...Object.fromEntries(TEXT_FIELDS.map(k => [k, String(x[k] ?? '')])),
       ...(x.phone ? { phone: String(x.phone) } : {}),
+      ...(anydeskId(x.anydesk) ? { anydesk: anydeskId(x.anydesk) } : {}),
       amount: Number(x.amount) || 0, updatedAt: Number(x.updatedAt) || 0, createdAt: Number(x.createdAt) || 0
     };
   }
@@ -99,7 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   const services = code => F.collection(db, 'oficinas', code, 'servicos');
-  const toService = d => ({ phone: '', ...d.data(), id: d.id, uid: d.id });
+  const toService = d => ({ phone: '', anydesk: '', ...d.data(), id: d.id, uid: d.id });
   cloud._doc = (id, code = cloud.code) => F.doc(db, 'oficinas', code, 'servicos', id);
   const punches = code => F.collection(db, 'oficinas', code, 'ponto');
   const toPunches = snap => Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
@@ -211,9 +212,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.currentTarget.textContent = show ? 'Ocultar' : 'Mostrar';
   };
   const copy = async (text, message) => {
-    if (window.TechFlowAndroid) { TechFlowAndroid.copiar(text); return toast(message); }
-    try { await navigator.clipboard.writeText(text); toast(message); }
-    catch { $('#syncCode').type = 'text'; $('#syncCode').select(); toast('Copie o código selecionado.'); }
+    if (await copyText(text)) return toast(message);
+    $('#syncCode').type = 'text';
+    $('#syncCode').select();
+    toast('Copie o código selecionado.');
   };
   $('#copyCode').onclick = () => copy(cloud.code, 'Código copiado.');
   // O código vai depois do #, parte do endereço que o navegador não envia ao site.

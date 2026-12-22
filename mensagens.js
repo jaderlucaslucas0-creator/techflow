@@ -3,6 +3,7 @@
 const MESSAGES_KEY = 'techflow-mensagens';
 const MESSAGES = {
   orcamento: ['Orçamento para aprovar', 'Olá, {cliente}! Segue o orçamento para {aparelho}.\nDefeito: {defeito}\nServiço: {servico}\nValor: {valor}\nPara aprovar, responda SIM.'],
+  remoto: ['Pedir o AnyDesk', 'Olá, {cliente}! Para o atendimento remoto:\n1. Baixe o AnyDesk no site oficial: https://anydesk.com\n2. Abra o programa e me envie o número que aparece na tela.\n3. Quando eu chamar, toque em Aceitar.\nPor segurança, só aceite o acesso na hora combinada comigo.'],
   andamento: ['Em andamento', 'Olá, {cliente}! {aparelho} está {andamento}. Avisaremos quando terminar.'],
   peca: ['Aguardando peça', 'Olá, {cliente}! {aparelho} está aguardando a chegada de uma peça. Avisaremos assim que houver novidade.'],
   pronto: ['Pronto', 'Olá, {cliente}! {aparelho} está {pronto}.\nValor: {falta}\nChave Pix: {pix}'],
@@ -19,12 +20,12 @@ function messageSettings() {
 const messageText = key => messageSettings().texts[key] || MESSAGES[key][1];
 
 function messageData(x) {
-  const service = x.equipment === 'Serviço prestado', female = x.equipment === 'Impressora';
+  const remote = x.equipment === REMOTE, service = remote || x.equipment === 'Serviço prestado', female = x.equipment === 'Impressora';
   const value = Number(x.amount) > 0 ? money.format(x.amount).replace(/\s/g, ' ') : '';
   const pending = x.payment === 'Pendente' && value, shop = shopData();
   return {
     cliente: x.clientName.trim().split(/\s+/)[0],
-    aparelho: service ? 'o serviço combinado' : `${female ? 'sua' : 'seu'} ${x.equipment.toLowerCase()}${x.model ? ' ' + x.model : ''}`,
+    aparelho: service ? (remote ? 'o atendimento remoto' : 'o serviço combinado') : `${female ? 'sua' : 'seu'} ${x.equipment.toLowerCase()}${x.model ? ' ' + x.model : ''}`,
     andamento: service ? 'em andamento' : 'em manutenção',
     pronto: service ? 'concluído' : `pront${female ? 'a' : 'o'} para retirada`,
     defeito: x.defect, servico: x.serviceDescription, valor: value, falta: pending || '',
@@ -34,7 +35,7 @@ function messageData(x) {
 }
 // Só oferece cobrança a quem deve e recibo a quem pagou.
 const messageOptions = x => Object.keys(MESSAGES).filter(k => k === 'cobranca' ? x.payment === 'Pendente' && Number(x.amount) > 0 : k === 'recibo' ? isPaid(x) && Number(x.amount) > 0 : true);
-const defaultMessage = x => ({ 'Em andamento': 'andamento', 'Aguardando peça': 'peca', 'Concluído': 'pronto' })[x.status]
+const defaultMessage = x => x.equipment === REMOTE && x.status === 'Em andamento' && !anydeskId(x.anydesk) ? 'remoto' : ({ 'Em andamento': 'andamento', 'Aguardando peça': 'peca', 'Concluído': 'pronto' })[x.status]
   || (messageOptions(x).includes('cobranca') ? 'cobranca' : 'obrigado');
 
 function waMessage(x, key = defaultMessage(x)) {
@@ -48,7 +49,7 @@ function waMessage(x, key = defaultMessage(x)) {
       const before = line.slice(0, at);
       return !before.trim() || /[.!?]\s*$/.test(before) ? value.charAt(0).toUpperCase() + value.slice(1) : value;
     });
-    return empty ? null : text.replace(/\ba o serviço combinado/g, 'ao serviço combinado').replace(/\bde o serviço combinado/g, 'do serviço combinado');
+    return empty ? null : text.replace(/\b(a|de) o (?=serviço combinado|atendimento remoto)/g, (all, word) => word === 'a' ? 'ao ' : 'do ');
   }).filter(line => line !== null).join('\n');
 }
 const waUrl = (x, text) => `https://wa.me/${waNumber(x.phone)}?text=${encodeURIComponent(text)}`;

@@ -4,7 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /oficinas/{codigo}/servicos/{id} {
       allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
-      allow create, update: if codigo.matches('^[0-9a-f]{32}$') && id.size() <= 64 && request.resource.data.keys().hasOnly(['clientName', 'phone', 'equipment', 'model', 'defect', 'serviceDescription', 'parts', 'payment', 'status', 'entryDate', 'deliveryDate', 'amount', 'updatedAt', 'createdAt']) && request.resource.data.clientName is string && request.resource.data.amount is number && request.resource.data.get('phone', '') is string;
+      allow create, update: if codigo.matches('^[0-9a-f]{32}$') && id.size() <= 64 && request.resource.data.keys().hasOnly(['clientName', 'phone', 'anydesk', 'equipment', 'model', 'defect', 'serviceDescription', 'parts', 'payment', 'status', 'entryDate', 'deliveryDate', 'amount', 'updatedAt', 'createdAt']) && request.resource.data.clientName is string && request.resource.data.amount is number && request.resource.data.get('phone', '') is string && request.resource.data.get('anydesk', '').matches('^([0-9]{9,10}|[A-Za-z0-9_.-]{1,40}@[A-Za-z0-9_-]{1,20})?$');
     }
     match /oficinas/{codigo}/ponto/{dia} {
       allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
