@@ -8,16 +8,25 @@ adb install TechFlow.apk
 adb logcat -c
 adb shell am start -W -n br.techflow.app/.MainActivity
 sleep 25; shot 1-inicio
-tapx() { # toca no elemento cujo texto contém $1
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
-  python3 - "$1" <<'P' | xargs -r adb shell input tap
+# Toca no elemento cujo texto contém $1. A página demora a informar os textos na primeira leitura, por isso tenta de novo.
+tapx() {
+  local pos
+  for _ in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+    pos=$(python3 - "$1" <<'P'
 import re,sys
 for n in re.findall(r'<node [^>]*>',open('/tmp/u.xml',encoding='utf-8').read()):
-    if sys.argv[1] in (re.search(r' text="([^"]*)"',n)[1]):
+    if sys.argv[1] in re.search(r' text="([^"]*)"',n)[1]:
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
-  sleep 3; }
-tapx Ajustes; cp /tmp/u.xml telas/inicio.xml; shot 2-ajustes
+)
+    if [ -n "$pos" ]; then adb shell input tap $pos; sleep 3; return; fi
+    sleep 2
+  done
+  echo "Não encontrei o botão: $1"; falhas=1
+}
+falhas=0
+tapx Ajustes; shot 2-ajustes
 tapx Escuro; shot 3-escuro
 adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H/5)) 400; sleep 2; shot 4-ajustes-fim
 tapx 'Baixar backup'; sleep 3; shot 5-backup
@@ -32,5 +41,4 @@ adb shell am force-stop br.techflow.app; adb shell am start -W -n br.techflow.ap
 sleep 12; shot 9-sem-internet
 adb logcat -d | grep -E 'FATAL|chromium.*(ERROR|CONSOLE)|br.techflow' > telas/log.txt
 if grep -q FATAL telas/log.txt; then echo 'O app travou'; exit 1; fi
-# A árvore da página só fica disponível depois da primeira leitura; aqui ela já precisa ter o menu.
-grep -q Ajustes /tmp/u.xml || { echo 'A página não abriu'; exit 1; }
+exit $falhas
