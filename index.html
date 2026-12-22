@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="mobile.css" />
   <link rel="stylesheet" href="dark.css" />
   <script src="theme.js"></script>
+  <script src="pin.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -123,6 +124,15 @@
           <button type="button" class="text-btn" id="newCode">Meu código vazou: criar um novo</button>
         </section>
         <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">SEGURANÇA</p><h2>PIN para abrir o app</h2></div></div>
+          <p class="data-text"><b id="pinStatus"></b> O PIN é pedido ao abrir o app e depois de 1 minuto fora dele. Vale só neste aparelho. Se esquecer, você entra com o código de sincronização: guarde-o fora deste aparelho.</p>
+          <form id="pinSettings"><div class="form-grid">
+            <label class="full" id="pinCurrentRow" hidden>PIN atual <input id="pinCurrent" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" title="De 4 a 8 números" autocomplete="off"></label>
+            <label>PIN novo <input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" title="De 4 a 8 números" autocomplete="off" required placeholder="De 4 a 8 números"></label>
+            <label>Repita o PIN novo <input id="pinRepeat" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" title="De 4 a 8 números" autocomplete="off" required></label>
+          </div><div class="data-actions shop-actions"><button type="submit" class="primary-btn" id="pinSave">Ativar PIN</button><button type="button" class="secondary-btn" id="pinLock" hidden>Bloquear agora</button><button type="button" class="secondary-btn" id="pinOff" hidden>Desativar PIN</button></div></form>
+        </section>
+        <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">SEGURANÇA</p><h2>Backup</h2></div></div>
           <p class="data-text"><b>Automático:</b> uma vez por dia, ao abrir, o app guarda uma cópia neste aparelho. <span id="copyInfo"></span></p>
           <div id="copyBox" hidden><label class="settings-label" for="copyList">Recuperar serviços excluídos por engano</label>
@@ -134,6 +144,12 @@
       </section>
     </main>
   </div>
+  <main id="pinScreen" class="pin-screen"><div class="panel pin-card">
+    <div class="brand"><span class="brand-mark">✦</span><span>tech<span>flow</span></span></div>
+    <form id="pinForm"><label for="pinInput">Digite seu PIN</label><input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" title="De 4 a 8 números" autocomplete="off" required><button type="submit" class="primary-btn">Entrar</button><button type="button" class="text-btn" id="pinForgot">Esqueci o PIN</button></form>
+    <form id="pinForgotForm" hidden><label for="pinCode">Cole o código de sincronização</label><p class="pin-help">Ele aparece no outro aparelho em Ajustes → Sincronização. O PIN será removido, e seus serviços continuam guardados.</p><input id="pinCode" required autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary-btn">Remover PIN e entrar</button><button type="button" class="text-btn" id="pinBack">Voltar</button></form>
+    <p id="pinError" class="pin-error" role="alert"></p>
+  </div></main>
   <div id="receipt"></div>
   <div id="toast" class="toast"></div>
   <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>

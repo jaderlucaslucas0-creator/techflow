@@ -189,11 +189,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   connect(parseCode(localStorage.getItem(CODE_KEY) || '') || newUid());
   const openLink = () => {
-    if (!location.hash.startsWith('#codigo=')) return;
+    if (pin.locked || !location.hash.startsWith('#codigo=')) return; // bloqueado: espera o PIN
     const link = location.hash;
     history.replaceState(null, '', location.pathname);
     if (parseCode(link) !== cloud.code && confirm('Conectar este aparelho ao código do link?')) join(link);
   };
   window.addEventListener('hashchange', openLink);
+  window.addEventListener('techflow-destravado', openLink);
   openLink();
 });

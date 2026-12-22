@@ -74,3 +74,12 @@ td .pay-due{color:#a86200;font-weight:800}[data-theme=dark] td .pay-due{color:#f
   .receipt-total strong{font-size:21px;white-space:nowrap}
   .receipt-sign{width:280px;margin:64px auto 0;border-top:1px solid #111;padding-top:6px;text-align:center;break-inside:avoid}
 }
+
+.pin-screen{display:none}
+.locked :is(.app-shell,.modal,.toast,#receipt){display:none!important}
+.locked .pin-screen{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:20px}
+.pin-card{width:min(360px,100%);padding:30px 26px}.pin-card .brand{padding:0;justify-content:center;margin-bottom:26px}
+.pin-card form{display:grid;gap:12px}.pin-card label{font-size:14px;font-weight:700;text-align:center}
+.pin-card input{font-size:16px;min-height:48px}#pinInput{font-size:24px;letter-spacing:8px;text-align:center}
+.pin-card :is(.primary-btn,.text-btn){min-height:44px}.pin-help{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.pin-error{color:#c52a42;font-size:12px;font-weight:700;text-align:center;min-height:18px;margin:12px 0 0}[data-theme=dark] .pin-error{color:#ff8b9c}

@@ -1,7 +1,7 @@
 // Atualizações do app. Ao publicar uma versão nova, mude o número em três lugares:
 // APP_VERSION aqui, "versao" em versao.json e CACHE em sw.js.
 // "apk" em versao.json só aumenta quando o aplicativo Android precisa ser baixado de novo.
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 const APK_URL = 'https://github.com/jaderlucaslucas0-creator/techflow/releases/latest/download/TechFlow.apk';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -82,13 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const IDLE = 60000, RETRY = 10 * 60000;
   let touched = performance.now(), dirty = false, waitUntil = 0;
   ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { touched = performance.now(); }, true));
-  document.addEventListener('input', e => { if (e.target.closest('#serviceForm, #shopForm, #joinForm')) dirty = true; });
-  $('#serviceForm').addEventListener('reset', () => { dirty = false; });
+  document.addEventListener('input', e => { if (e.target.closest('#serviceForm, #shopForm, #joinForm, #pinSettings')) dirty = true; });
+  ['#serviceForm', '#pinSettings'].forEach(f => $(f).addEventListener('reset', () => { dirty = false; }));
   ['#shopForm', '#joinForm'].forEach(f => $(f).addEventListener('submit', () => { dirty = false; }));
   document.addEventListener('click', e => {
     if (e.target.closest('#importData, #exportData, #printReport, #receiptBtn')) waitUntil = performance.now() + 2 * IDLE;
   }, true);
-  const busy = () => dirty || $('#serviceId').value || $('#serviceModal').classList.contains('open') || performance.now() < waitUntil;
+  const busy = () => dirty || $('#pinInput').value || $('#pinCode').value || $('#serviceId').value || $('#serviceModal').classList.contains('open') || performance.now() < waitUntil;
   async function autoUpdate(returned) {
     if (document.hidden || button.disabled) return;
     await check(false);

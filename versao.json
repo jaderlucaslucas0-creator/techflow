@@ -1,10 +1,10 @@
 {
-  "versao": "1.4",
+  "versao": "1.5",
   "data": "2026-12-22",
   "novidades": [
+    "PIN opcional para abrir o app",
     "Celular e computador se atualizam sozinhos",
-    "Recibo e ordem de serviço em PDF",
-    "WhatsApp do cliente e valores a receber"
+    "Recibo e ordem de serviço em PDF"
   ],
   "apk": 1
 }
