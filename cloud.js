@@ -112,6 +112,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       setStatus(fromCache ? 'Sem conexão: suas mudanças serão enviadas depois' : hasPendingWrites ? 'Enviando…' : 'Sincronizado', !fromCache && !hasPendingWrites);
       if (!fromCache && !online) sendOldServices().catch(console.error);
       online = !fromCache;
+      if (online) window.dispatchEvent(new Event('techflow-sincronizado')); // copias.js
     }, err => {
       console.error(err);
       setStatus('Erro na sincronização', false);

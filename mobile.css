@@ -36,3 +36,6 @@
 }
 .status-dot.pending{background:var(--amber)}
 .data-panel .sync-line{color:var(--ink);font-weight:700;margin-bottom:8px}
+.update-news{margin:0 0 18px;padding-left:18px;font-size:12px;line-height:1.8;color:var(--muted)}
+.nav-link.has-update{position:relative}
+.nav-link.has-update::after{content:"";position:absolute;top:8px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--amber)}

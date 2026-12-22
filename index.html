@@ -93,6 +93,12 @@
           </div>
         </section>
         <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">VERSÃO <span id="appVersion"></span></p><h2>Atualizações</h2></div></div>
+          <p class="data-text" id="updateStatus" role="status">Toque no botão para procurar uma versão nova.</p>
+          <div id="newsBox" hidden><span class="settings-label" id="newsTitle"></span><ul class="update-news" id="updateNews"></ul></div>
+          <div class="data-actions"><button type="button" class="primary-btn" id="updateBtn">Procurar atualização</button><button type="button" class="secondary-btn" id="apkUpdate" hidden>Baixar novo aplicativo Android</button></div>
+        </section>
+        <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">CELULAR E COMPUTADOR</p><h2>Sincronização</h2></div></div>
           <p class="data-text sync-line"><span class="status-dot pending"></span><span class="sync-status">Conectando…</span></p>
           <p class="data-text">Os serviços ficam guardados na nuvem (Google Firebase). Use o mesmo código nos seus aparelhos e o que mudar em um aparece no outro. Quem tiver o código vê e altera tudo: guarde como uma senha.</p>
@@ -104,7 +110,10 @@
         </section>
         <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">SEGURANÇA</p><h2>Backup</h2></div></div>
-          <p class="data-text">Baixe um arquivo com todos os serviços de vez em quando, por segurança.</p>
+          <p class="data-text"><b>Automático:</b> uma vez por dia, ao abrir, o app guarda uma cópia neste aparelho. <span id="copyInfo"></span></p>
+          <div id="copyBox" hidden><label class="settings-label" for="copyList">Recuperar serviços excluídos por engano</label>
+          <div class="code-row"><select id="copyList"></select><button type="button" class="secondary-btn" id="copyRestore">Recuperar</button></div></div>
+          <p class="data-text"><b>Manual:</b> baixe um arquivo para guardar fora do aparelho.</p>
           <div class="data-actions"><button type="button" class="primary-btn" id="exportData">Baixar backup</button><button type="button" class="secondary-btn" id="importData">Restaurar backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
           <p class="data-text" id="iosHint" style="margin:16px 0 0" hidden>Para instalar no iPhone ou iPad: abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Depois, cole o código dentro do app instalado.</p>
         </section>
@@ -116,5 +125,7 @@
   <script src="app.js"></script>
   <script src="cloud.js"></script>
   <script src="pwa.js"></script>
+  <script src="atualizar.js"></script>
+  <script src="copias.js"></script>
 </body>
 </html>
