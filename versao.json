@@ -1,7 +1,8 @@
 {
-  "versao": "1.12",
+  "versao": "1.13",
   "data": "2026-12-22",
   "novidades": [
+    "Botão Refazer mensagem, no serviço e no resumo do chefe",
     "Resumo do mês para o chefe, em Relatórios",
     "Botão Concluir dentro do serviço",
     "Tela inicial começa pelo que falta resolver",

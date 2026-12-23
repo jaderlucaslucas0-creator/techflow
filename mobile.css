@@ -157,3 +157,4 @@ td .pay-due{color:#a86200;font-weight:800}[data-theme=dark] td .pay-due{color:#f
 .summary-box{display:grid;gap:10px;padding:20px;margin-bottom:16px;max-width:640px}.summary-box[hidden],.summary-box [hidden]{display:none}.summary-box h2{font-size:16px;margin:0}.summary-box label{font-size:12px;font-weight:700}.summary-box :is(select,textarea){width:100%;min-width:0}.summary-box textarea{line-height:1.5;resize:vertical}
 #reports .data-actions{flex-wrap:wrap}
 @media print{.summary-box{display:none!important}}
+#waRedo{grid-column:1/-1}#waRedo[hidden]{display:none}#waRedo,#summaryRedo{min-height:44px}

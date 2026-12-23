@@ -62,6 +62,7 @@ function messageBox(x) {
   return `<div class="pay-box wa-box"><label for="waTemplate">Mensagem para o cliente</label>
     <select id="waTemplate">${messageOptions(x).map(k => `<option value="${k}"${k === chosen ? ' selected' : ''}>${MESSAGES[k][0]}</option>`).join('')}</select>
     <textarea id="waText" rows="5" aria-label="Texto da mensagem">${esc(waMessage(x, chosen))}</textarea>
+    <button type="button" class="secondary-btn" id="waRedo" hidden>↻ Refazer mensagem</button>
     <a class="wa-btn" id="waSend" href="${esc(waUrl(x, waMessage(x, chosen)))}" target="_blank" rel="noopener">${WA_ICON}Abrir no WhatsApp</a></div>`;
 }
 
@@ -70,7 +71,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const x = state.services.find(s => s.id === state.currentModal);
     if (!x || !['waTemplate', 'waText'].includes(e.target.id)) return;
     if (e.target.id === 'waTemplate') $('#waText').value = waMessage(x, e.target.value);
+    $('#waRedo').hidden = $('#waText').value === waMessage(x, $('#waTemplate').value);
     $('#waSend').href = waUrl(x, $('#waText').value);
+  });
+  // Descarta o que foi escrito e monta o texto outra vez com os dados atuais do serviço.
+  $('#modalExtras').addEventListener('click', e => {
+    if (e.target.id !== 'waRedo') return;
+    $('#waTemplate').dispatchEvent(new Event('input', { bubbles: true }));
+    $('#waText').focus();
   });
 
   // Ajustes

@@ -32,6 +32,7 @@ function renderSummary(force) {
   if ($('#summaryBox').hidden) return;
   const text = $('#summaryText');
   if (force || text.value === summaryText) text.value = summaryText = monthSummary($('#summaryMonth').value);
+  $('#summaryRedo').hidden = text.value === monthSummary($('#summaryMonth').value);
   $('#summarySend').hidden = !bossPhone();
   $('#summaryPhone').hidden = !!bossPhone();
   $('#summarySend').href = waUrl({ phone: bossPhone() }, text.value);
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSummary(true);
   };
   month.onchange = () => renderSummary(true);
+  $('#summaryRedo').onclick = () => { renderSummary(true); $('#summaryText').focus(); };
   $('#summaryText').addEventListener('input', () => renderSummary());
   $('#summaryPhone').onclick = () => { go('settings'); $('#bossPhone').focus(); };
 });
