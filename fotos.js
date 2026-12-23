@@ -41,8 +41,9 @@ const photoError = err => {
   toast(err?.name === 'QuotaExceededError' ? 'Sem espaço neste aparelho para guardar a foto.' : 'Não foi possível usar esta foto. Tente outra.');
 };
 
-// Parte do detalhe do serviço. As imagens entram depois, em fillPhotos.
-const photoBox = x => `<div class="pay-box photo-box" id="photoBox" data-photos="${esc(x.id)}"><strong>Antes e depois</strong><div class="photo-pair"></div><small>As fotos ficam só neste aparelho.</small></div>`;
+// Parte do detalhe e da edição do serviço. As imagens entram depois, em fillPhotos.
+const photoBox = (x, place = 'photoBox') => `<div class="pay-box photo-box" id="${place}" data-photos="${esc(x.id)}"><strong>Antes e depois</strong><div class="photo-pair"></div><small>As fotos são salvas na hora e ficam só neste aparelho.</small></div>`;
+const photoButton = x => `<button type="button" class="icon-btn photo-btn" data-photo-open="${esc(x.id)}" title="Fotos" aria-label="Fotos de ${esc(x.clientName)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button>`;
 // Celular e tablet abrem a câmera direto; no aplicativo Android, a partir do 1.2 (número 3).
 const hasCamera = () => window.TechFlowAndroid ? Number(window.TechFlowAndroid.versao?.() || 1) >= 3 : matchMedia('(pointer: coarse)').matches;
 const photoPick = (when, text, camera) => `<label class="secondary-btn photo-pick">${text}<input type="file" accept="image/*"${camera ? ' capture="environment"' : ''} data-photo="${when}"></label>`;
@@ -50,20 +51,21 @@ const photoPicks = (when, camera, other) => hasCamera() ? photoPick(when, camera
 async function fillPhotos(id) {
   let pair;
   try { pair = await photos.pair(id); } catch (err) { console.warn('Fotos:', err); pair = {}; }
-  const box = $('#photoBox');
-  if (box?.dataset.photos !== id) return pair; // já abriu outro serviço
   const slot = (when, title) => `<figure><figcaption>${title}</figcaption>${pair[when]
     ? `<button type="button" class="photo-open" data-zoom="${when}" aria-label="Ampliar a foto: ${title}"><img src="${esc(pair[when])}" alt="${title}"></button><div class="photo-actions">${photoPicks(when, 'Tirar outra', 'Trocar')}<button type="button" class="secondary-btn" data-unphoto="${when}">Apagar</button></div>`
     : photoPicks(when, 'Tirar foto', '+ Adicionar foto')}</figure>`;
-  box.querySelector('.photo-pair').innerHTML = slot('antes', 'Como estava') + slot('depois', 'Como ficou');
+  // Só as caixas deste serviço: enquanto as fotos eram lidas, pode ter sido aberto outro.
+  $$('.photo-box').filter(box => box.dataset.photos === id).forEach(box => {
+    box.querySelector('.photo-pair').innerHTML = slot('antes', 'Como estava') + slot('depois', 'Como ficou');
+  });
   return pair;
 }
-// Mostra o antes e o depois de um serviço que acabou de ser concluído.
-async function comparePhotos(id) {
+// Leva até o antes e depois no detalhe já aberto; ao concluir, pede a foto que falta.
+async function comparePhotos(id, finished = true) {
   const pair = await fillPhotos(id);
   if ($('#photoBox')?.dataset.photos !== id) return;
   $('#photoBox').scrollIntoView({ block: 'center' });
-  if (pair.antes && !pair.depois) toast('Serviço concluído. Agora adicione a foto de como ficou.');
+  if (finished && pair.antes && !pair.depois) toast('Serviço concluído. Agora adicione a foto de como ficou.');
 }
 
 let newPhoto = null; // foto escolhida no formulário, enquanto o serviço não é salvo
@@ -82,7 +84,7 @@ async function savePhotos(x, finished) {
 document.addEventListener('DOMContentLoaded', () => {
   const fields = [$('#newPhoto'), $('#newPhotoCamera')], preview = $('#newPhotoPreview'), info = $('#newPhotoInfo'), zoom = $('#photoZoom');
   const clear = () => { newPhoto = null; preview.hidden = true; preview.removeAttribute('src'); info.textContent = 'Escolher foto'; };
-  $('#serviceForm').addEventListener('reset', clear);
+  $('#serviceForm').addEventListener('reset', () => { clear(); $('#editPhotos').innerHTML = ''; });
   $('#newPhotoCameraRow').hidden = !hasCamera();
   fields.forEach(field => { field.onchange = async () => {
     const file = field.files[0];
@@ -103,8 +105,9 @@ document.addEventListener('DOMContentLoaded', () => {
     field.value = ''; // permite escolher a mesma foto de novo
   }; });
 
-  $('#modalExtras').addEventListener('change', async e => {
-    const when = e.target.dataset.photo, file = when && e.target.files[0], id = state.currentModal;
+  const service = e => e.target.closest('.photo-box')?.dataset.photos;
+  document.addEventListener('change', async e => {
+    const when = e.target.dataset.photo, file = when && e.target.files[0], id = service(e);
     if (!file) return;
     try {
       await photos.set(id, when, await shrinkPhoto(file));
@@ -112,8 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) { photoError(err); }
     fillPhotos(id);
   });
-  $('#modalExtras').addEventListener('click', async e => {
-    const id = state.currentModal, when = e.target.dataset.unphoto, open = e.target.closest('[data-zoom]');
+  document.addEventListener('click', async e => {
+    const listed = e.target.closest('[data-photo-open]')?.dataset.photoOpen;
+    if (listed) { openModal(listed); comparePhotos(listed, false); }
+    const id = service(e), when = e.target.dataset.unphoto, open = e.target.closest('[data-zoom]');
     if (open) {
       zoom.querySelector('img').src = open.querySelector('img').src;
       zoom.hidden = false;
@@ -124,5 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
     fillPhotos(id);
   });
   zoom.onclick = () => { zoom.hidden = true; };
+  // O botão voltar do Android fecha o detalhe ou troca de tela: a foto ampliada sai junto.
+  const leaving = new MutationObserver(() => { zoom.hidden = true; });
+  [$('#serviceModal'), ...$$('.view')].forEach(el => leaving.observe(el, { attributeFilter: ['class'] }));
   zoom.onkeydown = e => { if (e.key === 'Escape') zoom.hidden = true; };
 });

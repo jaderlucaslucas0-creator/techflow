@@ -1,7 +1,8 @@
 {
-  "versao": "1.15",
+  "versao": "1.16",
   "data": "2026-12-22",
   "novidades": [
+    "Fotos em serviço já criado: botão de câmera na lista e campo na edição",
     "Botão Tirar foto, que abre a câmera do celular",
     "Fotos de antes e depois do equipamento, mostradas ao concluir",
     "Botão Refazer mensagem, no serviço e no resumo do chefe",

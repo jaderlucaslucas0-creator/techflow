@@ -1,7 +1,7 @@
 // Atualizações do app. Ao publicar uma versão nova, mude o número em três lugares:
 // APP_VERSION aqui, "versao" em versao.json e CACHE em sw.js.
 // "apk" em versao.json só aumenta quando o aplicativo Android precisa ser baixado de novo.
-const APP_VERSION = '1.15';
+const APP_VERSION = '1.16';
 const APK_URL = 'https://github.com/jaderlucaslucas0-creator/techflow/releases/latest/download/TechFlow.apk';
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -72,6 +72,7 @@
           <div class="form-section-title">Execução e financeiro</div>
           <div class="form-grid">
             <label class="full">Serviço prestado <b>*</b><textarea id="serviceDescription" required placeholder="Descreva o serviço realizado, diagnóstico e solução aplicada"></textarea></label>
+            <div class="full" id="editPhotos"></div>
             <div class="full photo-new" id="newPhotoRow"><span>Foto de como chegou (opcional)</span><img id="newPhotoPreview" alt="Foto escolhida" hidden><div class="photo-new-picks"><label class="secondary-btn photo-pick" id="newPhotoCameraRow" hidden>Tirar foto<input type="file" accept="image/*" capture="environment" id="newPhotoCamera"></label><label class="secondary-btn photo-pick"><span id="newPhotoInfo">Escolher foto</span><input type="file" accept="image/*" id="newPhoto"></label></div><small>A foto fica só neste aparelho.</small></div>
             <label class="full">Peças utilizadas <input id="parts" placeholder="Ex.: SSD 480GB, cabo flat (opcional)"></label>
             <label>Valor do serviço <div class="money-input"><span>R$</span><input id="amount" type="number" min="0" step="0.01" placeholder="0,00"></div></label>
@@ -202,7 +203,8 @@
   </div></main>
   <div id="receipt"></div>
   <div id="toast" class="toast"></div>
-  <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div><button type="button" id="photoZoom" class="photo-zoom" aria-label="Fechar a foto" hidden><img alt="Foto ampliada"></button></div>
+  <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
+  <button type="button" id="photoZoom" class="photo-zoom" aria-label="Fechar a foto" hidden><img alt="Foto ampliada"></button>
   <div id="punchModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="punchTitle"><div class="modal-card punch-card"><p class="eyebrow">REGISTRO DE PONTO</p><h2 id="punchTitle">Bater ponto</h2><p class="punch-clock" id="punchClock"></p><div id="punchRows"></div><button type="button" class="text-btn" id="punchLater">Agora não</button></div></div>
   <script src="anydesk.js"></script>
   <script src="prazos.js"></script>
