@@ -14,9 +14,16 @@ function renderDeadlines() {
   const open = state.services.filter(x => !isDone(x)), limit = inDays(DUE_AHEAD);
   const near = open.filter(x => x.dueDate && x.dueDate <= limit).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const late = near.filter(isLate).length, today = near.filter(x => x.dueDate === localToday()).length, none = open.filter(x => !x.dueDate).length;
-  $('#dueTitle').textContent = late ? `${late} atrasado${late > 1 ? 's' : ''}` : today ? `${today} para hoje` : 'Tudo em dia';
-  $('#dueList').innerHTML = near.map(x => `<button type="button" class="due-item" data-open="${esc(x.id)}"><span><strong>${esc(x.clientName)}</strong><small>${esc(x.equipment)} · ${esc(x.status)}</small></span><b class="${isLate(x) ? 'late' : x.dueDate === localToday() ? 'pay-due' : ''}">${dueText(x)}</b></button>`).join('')
-    || `<p class="data-text">Nada vencendo até daqui a ${DUE_AHEAD} dias.</p>`;
+  // Concluídos sem valor dos últimos 30 dias (um serviço de graça antigo não fica cobrando para sempre).
+  const unpriced = state.services.filter(x => noValue(x) && x.entryDate >= inDays(-30)), owing = state.services.filter(x => isDue(x) && !noValue(x));
+  $('#dueTitle').textContent = late ? `${late} atrasado${late > 1 ? 's' : ''}` : today ? `${today} para hoje` : unpriced.length ? `${unpriced.length} sem valor` : 'Tudo em dia';
+  const row = (x, note, color) => `<button type="button" class="due-item" data-open="${esc(x.id)}"><span><strong>${esc(x.clientName)}</strong><small>${esc(x.equipment)} · ${esc(x.status)}</small></span><b class="${color}">${note}</b></button>`;
+  const link = (filter, title, info, value) => `<button type="button" class="due-item" data-filter="${filter}"><span><strong>${title}</strong><small>${info}</small></span><b>${value}</b></button>`;
+  $('#dueList').innerHTML = near.map(x => row(x, dueText(x), isLate(x) ? 'late' : x.dueDate === localToday() ? 'pay-due' : '')).join('');
+  $('#todoList').innerHTML = unpriced.slice(0, 3).map(x => row(x, 'Falta o valor', 'pay-due')).join('')
+    + (unpriced.length > 3 ? link('novalue', 'Outros sem valor', `Mais ${unpriced.length - 3} serviço(s)`, 'Ver →') : '')
+    + (owing.length ? link('due', 'Clientes devendo', `${owing.length} serviço(s)`, `${money.format(total(owing))} →`) : '')
+    || (near.length ? '' : '<p class="data-text">Nada pendente por aqui.</p>');
   $('#dueNone').textContent = none ? `${none} serviço(s) em aberto sem prazo marcado.` : '';
 }
 

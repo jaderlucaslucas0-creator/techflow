@@ -31,7 +31,7 @@ const payNote = x => noValue(x) ? '<div class="sub pay-due">Falta o valor</div>'
 // Botões do detalhe do serviço.
 function modalExtras(x) {
   const methods = $$('#payment option').map(o => o.value).filter(v => v !== 'Pendente');
-  return valueBox(x) + remoteBox(x) + messageBox(x) + bossButton(x)
+  return (isDone(x) ? '' : '<button type="button" class="primary-btn" id="finishBtn">✓ Concluir serviço</button>') + valueBox(x) + remoteBox(x) + messageBox(x) + bossButton(x)
     + (x.payment === 'Pendente' ? `<div class="pay-box"><label for="payMethod">Pagamento pendente. O cliente pagou com:</label><div><select id="payMethod">${methods.map(m => `<option>${esc(m)}</option>`).join('')}</select><button type="button" class="primary-btn" id="markPaid">Marcar como pago</button></div></div>` : '')
     + `<button type="button" class="secondary-btn" id="receiptBtn">${isPaid(x) ? 'Gerar recibo em PDF' : 'Gerar ordem de serviço em PDF'}</button>`;
 }
@@ -42,16 +42,17 @@ document.addEventListener('DOMContentLoaded', () => {
   phone.addEventListener('input', check);
   phone.addEventListener('blur', () => { if (waNumber(phone.value)) phone.value = formatPhone(phone.value); });
   $('#serviceForm').addEventListener('reset', () => phone.setCustomValidity(''));
-  $('#dueCard').onclick = () => {
-    ['#searchService', '#filterEquipment', '#filterStatus', '#filterStart', '#filterEnd'].forEach(s => { $(s).value = ''; });
-    $('#filterPayment').value = 'due';
-    renderServices();
-    go('services');
-  };
-  $('#filterPayment').addEventListener('input', renderServices);
+  $('#dueCard').onclick = () => showServices('due');
   $('#modalExtras').addEventListener('click', e => {
     const x = state.services.find(s => s.id === state.currentModal);
     if (!x) return;
+    if (e.target.id === 'finishBtn') {
+      const done = { ...x, status: 'Concluído', updatedAt: Date.now() };
+      if (!cloud.save(done)) return;
+      toast('Serviço concluído.');
+      setTimeout(() => openModal(x.id)); // reabre com o valor e a mensagem do cliente
+      tellBoss(done);
+    }
     if (e.target.id === 'addPhone') { edit(x.id); phone.focus(); }
     if (e.target.id === 'markPaid' && cloud.save({ ...x, payment: $('#payMethod').value, updatedAt: Date.now() })) {
       $('#serviceModal').classList.remove('open');

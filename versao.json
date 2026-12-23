@@ -1,7 +1,10 @@
 {
-  "versao": "1.10",
+  "versao": "1.11",
   "data": "2026-12-22",
   "novidades": [
+    "Botão Concluir dentro do serviço",
+    "Tela inicial começa pelo que falta resolver",
+    "Filtros recolhidos e com nome no celular",
     "Aviso ao chefe pelo WhatsApp quando um serviço é concluído, perguntando o valor",
     "Prazos: veja na tela inicial o que está atrasado e o que vence",
     "Clientes: o nome já traz telefone, AnyDesk e serviços antigos",

@@ -37,6 +37,12 @@
       <header class="topbar"><button id="mobileMenu" class="mobile-menu">☰</button><div><p id="breadcrumb">VISÃO GERAL</p><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><div class="today" id="today"></div><button id="installBtn" class="install-btn" hidden>Instalar app</button></div></header>
 
       <section id="dashboard" class="view active">
+        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">PARA RESOLVER</p><h2 id="dueTitle">Tudo em dia</h2></div></div><div id="dueList"></div><div id="todoList"></div><p class="data-text" id="dueNone"></p></section>
+        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">REGISTRO DE PONTO</p><h2>Ponto de hoje</h2></div><button type="button" class="text-btn" data-goto="punches">Ver ponto →</button></div>
+          <div class="punch-today" id="punchToday"></div>
+          <div class="punch-foot"><span id="punchSum"></span><button type="button" class="primary-btn" id="punchOpen">Bater ponto</button></div></section>
+        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">ACESSO REMOTO</p><h2>AnyDesk</h2></div></div>
+          <form id="remoteForm" class="remote-form"><input id="remoteId" maxlength="61" placeholder="Número do cliente (opcional)" aria-label="Número do AnyDesk do cliente" autocomplete="off"><button type="submit" class="primary-btn" id="remoteOpen">Abrir AnyDesk</button></form></section>
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-icon cyan">▤</div><div><span>Total de serviços</span><strong id="totalServices">0</strong><small>Ordens registradas</small></div></article>
           <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Concluídos</span><strong id="completedServices">0</strong><small>Prontos para entrega</small></div></article>
@@ -44,12 +50,6 @@
           <article class="stat-card highlight"><div class="stat-icon navy">R$</div><div><span>Total recebido</span><strong id="totalRevenue">R$ 0,00</strong><small>Concluídos e já pagos</small></div></article>
           <button type="button" class="stat-card due-card" id="dueCard"><div class="stat-icon amber">!</div><div><span>A receber</span><strong id="totalDue">R$ 0,00</strong><small id="dueCount">Ninguém devendo</small></div></button>
         </div>
-        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">PRAZOS</p><h2 id="dueTitle">Tudo em dia</h2></div></div><div id="dueList"></div><p class="data-text" id="dueNone"></p></section>
-        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">REGISTRO DE PONTO</p><h2>Ponto de hoje</h2></div><button type="button" class="text-btn" data-goto="punches">Ver ponto →</button></div>
-          <div class="punch-today" id="punchToday"></div>
-          <div class="punch-foot"><span id="punchSum"></span><button type="button" class="primary-btn" id="punchOpen">Bater ponto</button></div></section>
-        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">ACESSO REMOTO</p><h2>AnyDesk</h2></div></div>
-          <form id="remoteForm" class="remote-form"><input id="remoteId" maxlength="61" placeholder="Número do cliente (opcional)" aria-label="Número do AnyDesk do cliente" autocomplete="off"><button type="submit" class="primary-btn" id="remoteOpen">Abrir AnyDesk</button></form></section>
         <div class="dashboard-grid">
           <section class="panel equipment-panel"><div class="panel-head"><div><p class="eyebrow">RESUMO OPERACIONAL</p><h2>Por tipo de equipamento</h2></div></div><div class="equipment-summary" id="equipmentSummary"></div></section>
           <section class="panel"><div class="panel-head"><div><p class="eyebrow">ATIVIDADE RECENTE</p><h2>Últimos serviços</h2></div><button class="text-btn" data-goto="services">Ver todos →</button></div><div id="recentServices" class="recent-list"></div></section>
@@ -87,7 +87,7 @@
 
       <section id="services" class="view">
         <div class="section-heading"><div><p class="eyebrow">ORDENS DE SERVIÇO</p><h2>Serviços registrados</h2></div><div class="data-actions"><button type="button" class="secondary-btn" data-goto="clients">Clientes</button><button class="primary-btn" data-goto="new-service">＋ Novo serviço</button></div></div>
-        <div class="panel filters"><div class="filter-search">⌕<input id="searchService" placeholder="Pesquisar por nome do cliente"></div><select id="filterEquipment"><option value="">Todos os equipamentos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option><option>Atendimento remoto</option></select><select id="filterStatus"><option value="">Todos os status</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select><select id="filterPayment" aria-label="Pagamento"><option value="">Todos os pagamentos</option><option value="due">A receber</option><option value="paid">Recebidos</option></select><input id="filterStart" type="date" title="Data inicial"><input id="filterEnd" type="date" title="Data final"></div>
+        <div class="panel filters"><div class="filter-search">⌕<input id="searchService" placeholder="Pesquisar por nome do cliente"></div><button type="button" class="secondary-btn" id="filterToggle" aria-expanded="false" aria-controls="moreFilters">Filtros</button><div id="moreFilters"><select id="filterEquipment" aria-label="Equipamento"><option value="">Todos os equipamentos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option><option>Atendimento remoto</option></select><select id="filterStatus" aria-label="Status"><option value="">Todos os status</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select><select id="filterPayment" aria-label="Pagamento"><option value="">Todos os pagamentos</option><option value="due">A receber</option><option value="paid">Recebidos</option><option value="novalue">Sem valor</option></select><label>Entrada de <input id="filterStart" type="date"></label><label>Entrada até <input id="filterEnd" type="date"></label><button type="button" class="text-btn" id="filterClear" hidden>Limpar filtros</button></div></div>
         <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>STATUS</th><th>DATA</th><th></th></tr></thead><tbody id="serviceTable"></tbody></table></div><div id="emptyServices" class="empty-state"><div>◫</div><h3>Nenhum serviço encontrado</h3><p>Registre uma ordem de serviço para começar.</p></div></div>
       </section>
 
@@ -201,6 +201,7 @@
   <div id="punchModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="punchTitle"><div class="modal-card punch-card"><p class="eyebrow">REGISTRO DE PONTO</p><h2 id="punchTitle">Bater ponto</h2><p class="punch-clock" id="punchClock"></p><div id="punchRows"></div><button type="button" class="text-btn" id="punchLater">Agora não</button></div></div>
   <script src="anydesk.js"></script>
   <script src="prazos.js"></script>
+  <script src="filtros.js"></script>
   <script src="clientes.js"></script>
   <script src="cobranca.js"></script>
   <script src="mensagens.js"></script>

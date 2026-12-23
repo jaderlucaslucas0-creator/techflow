@@ -31,7 +31,7 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uia
 if adb shell cat /sdcard/u.xml | grep -q 'Agora não'; then tapx 'Agora não'; fi
 # AnyDesk: primeiro sem ele instalado, depois com um aplicativo falso de mesmo nome.
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
-for _ in 1 2; do adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 800; sleep 2; done
+adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 800; sleep 2
 tapx 'Abrir AnyDesk'; sleep 3; shot 1b-anydesk-ausente; echo "Sem AnyDesk: $(top)"
 adb install AnyDeskFalso.apk; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 3
 tapx 'Abrir AnyDesk'; sleep 3; shot 1c-anydesk-aberto; echo "Com AnyDesk: $(top)"
@@ -40,6 +40,7 @@ adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
 tapx android.widget.EditText; adb shell input text 123456789; sleep 1; shot 1d-anydesk-digitado; adb shell input keyevent 66; sleep 3; shot 1d-anydesk-numero; echo "Com número: $(top)"
 top | grep -q com.anydesk.anydeskandroid || { echo 'O AnyDesk não abriu com o número'; falhas=1; }
 adb shell am force-stop com.anydesk.anydeskandroid; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
+tapx Serviços; tapx Filtros; shot 1e-servicos
 tapx Ajustes; shot 2-ajustes
 tapx Escuro; shot 3-escuro
 adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H/5)) 400; sleep 2; shot 4-ajustes-fim
