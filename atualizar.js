@@ -1,7 +1,7 @@
 // Atualizações do app. Ao publicar uma versão nova, mude o número em três lugares:
 // APP_VERSION aqui, "versao" em versao.json e CACHE em sw.js.
 // "apk" em versao.json só aumenta quando o aplicativo Android precisa ser baixado de novo.
-const APP_VERSION = '1.9';
+const APP_VERSION = '1.10';
 const APK_URL = 'https://github.com/jaderlucaslucas0-creator/techflow/releases/latest/download/TechFlow.apk';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -82,9 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const IDLE = 60000, RETRY = 10 * 60000;
   let touched = performance.now(), dirty = false, waitUntil = 0;
   ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { touched = performance.now(); }, true));
-  document.addEventListener('input', e => { if (e.target.closest('#serviceForm, #shopForm, #joinForm, #pinSettings, #msgForm, #punchForm')) dirty = true; });
+  document.addEventListener('input', e => { if (e.target.closest('#serviceForm, #shopForm, #joinForm, #pinSettings, #msgForm, #bossForm, #punchForm')) dirty = true; });
   ['#serviceForm', '#pinSettings', '#punchForm'].forEach(f => $(f).addEventListener('reset', () => { dirty = false; }));
-  ['#shopForm', '#joinForm', '#msgForm'].forEach(f => $(f).addEventListener('submit', () => { dirty = false; }));
+  ['#shopForm', '#joinForm', '#msgForm', '#bossForm'].forEach(f => $(f).addEventListener('submit', () => { dirty = false; }));
   document.addEventListener('click', e => {
     if (e.target.closest('#importData, #exportData, #printReport, #receiptBtn, #reportSheet, #punchPrint')) waitUntil = performance.now() + 2 * IDLE;
   }, true);

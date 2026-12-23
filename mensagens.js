@@ -9,13 +9,14 @@ const MESSAGES = {
   pronto: ['Pronto', 'Olá, {cliente}! {aparelho} está {pronto}.\nValor: {falta}\nChave Pix: {pix}'],
   cobranca: ['Cobrança', 'Olá, {cliente}! Passando para lembrar do pagamento de {falta} referente a {aparelho}.\nChave Pix: {pix}'],
   recibo: ['Recibo em texto', 'Olá, {cliente}! Confirmamos o recebimento de {valor} ({pagamento}).\nOrdem nº {ordem}\nServiço: {servico}\n{garantia}\n{loja}'],
-  obrigado: ['Agradecimento', 'Olá, {cliente}! Obrigado pela confiança! Qualquer dúvida sobre {aparelho}, é só chamar.']
+  obrigado: ['Agradecimento', 'Olá, {cliente}! Obrigado pela confiança! Qualquer dúvida sobre {aparelho}, é só chamar.'],
+  chefe: ['Aviso ao chefe (serviço concluído)', 'O serviço de {nome} está pronto!\nEquipamento: {equipamento}\nO que foi feito: {servico}\nTelefone do cliente: {telefone}\nValor: {valor}\n{pergunta}']
 };
 function messageSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(MESSAGES_KEY)) || {};
-    return { pix: String(saved.pix || ''), texts: saved.texts || {} };
-  } catch { return { pix: '', texts: {} }; }
+    return { pix: String(saved.pix || ''), bossPhone: String(saved.bossPhone || ''), texts: saved.texts || {} };
+  } catch { return { pix: '', bossPhone: '', texts: {} }; }
 }
 const messageText = key => messageSettings().texts[key] || MESSAGES[key][1];
 
@@ -24,7 +25,7 @@ function messageData(x) {
   const value = Number(x.amount) > 0 ? money.format(x.amount).replace(/\s/g, ' ') : '';
   const pending = x.payment === 'Pendente' && value, shop = shopData();
   return {
-    cliente: x.clientName.trim().split(/\s+/)[0],
+    cliente: x.clientName.trim().split(/\s+/)[0], nome: x.clientName, telefone: formatPhone(x.phone), pergunta: value ? '' : 'Qual é o valor?', equipamento: x.equipment + (x.model ? ' ' + x.model : ''),
     aparelho: service ? (remote ? 'o atendimento remoto' : 'o serviço combinado') : `${female ? 'sua' : 'seu'} ${x.equipment.toLowerCase()}${x.model ? ' ' + x.model : ''}`,
     andamento: service ? 'em andamento' : 'em manutenção',
     pronto: service ? 'concluído' : `pront${female ? 'a' : 'o'} para retirada`,
@@ -34,7 +35,7 @@ function messageData(x) {
   };
 }
 // Só oferece cobrança a quem deve e recibo a quem pagou.
-const messageOptions = x => Object.keys(MESSAGES).filter(k => k === 'cobranca' ? x.payment === 'Pendente' && Number(x.amount) > 0 : k === 'recibo' ? isPaid(x) && Number(x.amount) > 0 : true);
+const messageOptions = x => Object.keys(MESSAGES).filter(k => k === 'chefe' ? false : k === 'cobranca' ? x.payment === 'Pendente' && Number(x.amount) > 0 : k === 'recibo' ? isPaid(x) && Number(x.amount) > 0 : true);
 const defaultMessage = x => x.equipment === REMOTE && x.status === 'Em andamento' && !anydeskId(x.anydesk) ? 'remoto' : ({ 'Em andamento': 'andamento', 'Aguardando peça': 'peca', 'Concluído': 'pronto' })[x.status]
   || (messageOptions(x).includes('cobranca') ? 'cobranca' : 'obrigado');
 

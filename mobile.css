@@ -148,3 +148,4 @@ td .pay-due{color:#a86200;font-weight:800}[data-theme=dark] td .pay-due{color:#f
 @media screen and (max-width:1250px){.report-stats{grid-template-columns:1fr 1fr}.report-stats>div:last-child{grid-column:1/-1}}
 @media screen and (max-width:700px){.desk-only{display:none}}
 :is(#dashboard,#clients) p.data-text{font-size:12px;color:var(--muted)}
+.pay-box input{flex:1 1 150px;width:auto;min-width:0}

@@ -5,7 +5,7 @@ const SETTINGS_CODE = 'techflow-ajustes-codigo', SETTINGS_OLD = 'techflow-ajuste
 // Só os campos conhecidos e preenchidos.
 function cleanSettings(s) {
   const out = {};
-  [...SHOP_FIELDS, 'pix'].forEach(k => { if (typeof s?.[k] === 'string' && s[k].trim()) out[k] = s[k].trim().slice(0, 200); });
+  [...SHOP_FIELDS, 'pix', 'bossPhone'].forEach(k => { if (typeof s?.[k] === 'string' && s[k].trim()) out[k] = s[k].trim().slice(0, 200); });
   const texts = Object.entries(s?.texts || {}).filter(([k, t]) => Object.hasOwn(MESSAGES, k) && typeof t === 'string' && t.trim());
   if (texts.length) out.texts = Object.fromEntries(texts.map(([k, t]) => [k, t.slice(0, 1000)]));
   return out;
@@ -25,12 +25,14 @@ const missingSettings = (from, into) => {
 function applySettings(s) {
   const text = $('#msgText'), before = shopData();
   const shopIdle = SHOP_FIELDS.every(id => $('#' + id).value === (before[id] || ''));
+  const bossIdle = $('#bossPhone').value === formatPhone(messageSettings().bossPhone);
   const pixIdle = $('#pixKey').value === messageSettings().pix, textIdle = text.value.trim() === messageText($('#msgTemplate').value);
   if (SHOP_FIELDS.some(k => s[k])) localStorage.setItem(SHOP_KEY, JSON.stringify(Object.fromEntries(SHOP_FIELDS.filter(k => s[k]).map(k => [k, s[k]]))));
   else localStorage.removeItem(SHOP_KEY);
-  localStorage.setItem(MESSAGES_KEY, JSON.stringify({ pix: s.pix || '', texts: s.texts || {} }));
+  localStorage.setItem(MESSAGES_KEY, JSON.stringify({ pix: s.pix || '', bossPhone: s.bossPhone || '', texts: s.texts || {} }));
   const now = shopData();
   if (shopIdle) SHOP_FIELDS.forEach(id => { $('#' + id).value = now[id] || ''; });
+  if (bossIdle) $('#bossPhone').value = formatPhone(s.bossPhone);
   if (pixIdle) $('#pixKey').value = s.pix || '';
   if (textIdle) text.value = messageText($('#msgTemplate').value);
   renderServices();

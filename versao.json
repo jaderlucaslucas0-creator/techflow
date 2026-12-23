@@ -1,7 +1,8 @@
 {
-  "versao": "1.9",
+  "versao": "1.10",
   "data": "2026-12-22",
   "novidades": [
+    "Aviso ao chefe pelo WhatsApp quando um serviço é concluído, perguntando o valor",
     "Prazos: veja na tela inicial o que está atrasado e o que vence",
     "Clientes: o nome já traz telefone, AnyDesk e serviços antigos",
     "Lucro: anote o custo das peças e veja quanto sobrou",

@@ -136,13 +136,18 @@
           </div><div class="data-actions shop-actions"><button type="submit" class="primary-btn">Salvar dados da loja</button></div></form>
         </section>
         <section class="panel settings-panel data-panel">
+          <div class="panel-head"><div><p class="eyebrow">WHATSAPP</p><h2>Aviso ao chefe</h2></div></div>
+          <p class="data-text">Quando você salvar um serviço como concluído, o WhatsApp abre na conversa dele com a mensagem pronta, perguntando o valor se ele ainda não foi preenchido. É só tocar em enviar. Quando ele responder, abra o serviço e digite o valor. Deixe vazio para desligar.</p>
+          <form id="bossForm"><label class="settings-label" for="bossPhone">WhatsApp do chefe</label><div class="code-row"><input id="bossPhone" type="tel" inputmode="tel" maxlength="25" placeholder="Ex.: (11) 91234-5678" autocomplete="off"><button type="submit" class="primary-btn">Salvar número</button></div></form>
+        </section>
+        <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">WHATSAPP</p><h2>Mensagens prontas</h2></div></div>
           <p class="data-text">São as mesmas em todos os seus aparelhos. As palavras entre chaves são trocadas pelos dados do serviço, e a linha some quando o dado está vazio.</p>
           <form id="msgForm">
             <label class="settings-label" for="pixKey">Chave Pix para cobranças</label><div class="code-row"><input id="pixKey" maxlength="100" placeholder="Opcional" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <label class="settings-label" for="msgTemplate">Mensagem</label><div class="code-row"><select id="msgTemplate"></select></div>
             <textarea id="msgText" rows="6" maxlength="1000" required aria-label="Texto da mensagem"></textarea>
-            <p class="data-text msg-words">Você pode usar: {cliente} {aparelho} {defeito} {servico} {valor} {falta} {pix} {pagamento} {ordem} {garantia} {loja} {pronto} {andamento} {prazo}. {falta} é o valor que falta pagar.</p>
+            <p class="data-text msg-words">Você pode usar: {cliente} {nome} {telefone} {equipamento} {pergunta} {aparelho} {defeito} {servico} {valor} {falta} {pix} {pagamento} {ordem} {garantia} {loja} {pronto} {andamento} {prazo}. {falta} é o valor que falta pagar. {pergunta} pede o valor quando ele ainda não foi preenchido.</p>
             <div class="data-actions"><button type="submit" class="primary-btn">Salvar</button><button type="button" class="secondary-btn" id="msgReset">Voltar ao original</button></div>
           </form>
         </section>
@@ -204,6 +209,7 @@
   <script src="recibo.js"></script>
   <script src="ponto.js"></script>
   <script src="ajustes.js"></script>
+  <script src="chefe.js"></script>
   <script src="cloud.js"></script>
   <script src="pwa.js"></script>
   <script src="atualizar.js"></script>
