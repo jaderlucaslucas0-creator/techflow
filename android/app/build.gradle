@@ -7,8 +7,8 @@ android {
         applicationId findProperty('appId') ?: 'br.techflow.app' // o teste usa outro para imitar o AnyDesk
         minSdk 26
         targetSdk 34
-        versionCode 2 // igual a "apk" em versao.json depois de publicado
-        versionName '1.1'
+        versionCode 3 // igual a "apk" em versao.json depois de publicado
+        versionName '1.2'
     }
     // A chave fica nos segredos do GitHub. Precisa ser sempre a mesma, senão o Android recusa a atualização.
     signingConfigs {

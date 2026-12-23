@@ -7,7 +7,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
@@ -178,10 +180,17 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (pickCallback != null) pickCallback.onReceiveValue(null);
             pickCallback = callback;
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-            try { startActivityForResult(i, PICK_FILE); }
-            catch (ActivityNotFoundException e) { pickCallback = null; return false; }
-            return true;
+            boolean photo = params.getAcceptTypes().length > 0 && params.getAcceptTypes()[0].startsWith("image/");
+            if (photo && Build.VERSION.SDK_INT >= 33 && pick(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"))) return true;
+            if (photo && pick(new Intent(Intent.ACTION_PICK).setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*"))) return true;
+            if (pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(photo ? "image/*" : "*/*"))) return true;
+            pickCallback = null;
+            return false;
+        }
+
+        private boolean pick(Intent i) {
+            try { startActivityForResult(i, PICK_FILE); return true; }
+            catch (ActivityNotFoundException | SecurityException e) { return false; }
         }
     }
 }
