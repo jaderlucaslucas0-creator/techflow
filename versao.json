@@ -1,7 +1,8 @@
 {
-  "versao": "1.16",
-  "data": "2026-12-22",
+  "versao": "1.17",
+  "data": "2026-12-23",
   "novidades": [
+    "As fotos aparecem no celular e no computador, inclusive as que você já tirou",
     "Fotos em serviço já criado: botão de câmera na lista e campo na edição",
     "Botão Tirar foto, que abre a câmera do celular",
     "Fotos de antes e depois do equipamento, mostradas ao concluir",

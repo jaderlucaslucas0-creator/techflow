@@ -10,6 +10,10 @@ service cloud.firestore {
       allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
       allow create, update: if codigo.matches('^[0-9a-f]{32}$') && id == 'loja' && request.resource.data.keys().hasOnly(['shopName', 'shopDocument', 'shopPhone', 'shopAddress', 'shopWarranty', 'pix', 'bossPhone', 'texts', 'updatedAt']) && request.resource.data.updatedAt is number && request.resource.data.get('pix', '').size() <= 200 && request.resource.data.get('bossPhone', '').size() <= 40 && request.resource.data.get('shopName', '').size() <= 200 && request.resource.data.get('texts', {}) is map && request.resource.data.get('texts', {}).size() <= 20;
     }
+    match /oficinas/{codigo}/fotos/{id} {
+      allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
+      allow create, update: if codigo.matches('^[0-9a-f]{32}$') && request.resource.data.keys().hasOnly(['serviceId', 'when', 'image', 'updatedAt']) && request.resource.data.serviceId is string && request.resource.data.serviceId.size() <= 64 && request.resource.data.when in ['antes', 'depois'] && id == request.resource.data.serviceId + '_' + request.resource.data.when && request.resource.data.image is string && request.resource.data.image.size() <= 900000 && request.resource.data.updatedAt is number;
+    }
     match /oficinas/{codigo}/ponto/{dia} {
       allow read, delete: if codigo.matches('^[0-9a-f]{32}$');
       allow create, update: if codigo.matches('^[0-9a-f]{32}$') && dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.keys().hasOnly(['in1', 'out1', 'in2', 'out2', 'updatedAt']) && request.resource.data.updatedAt is number && request.resource.data.get('in1', '').matches('^([0-9]{2}:[0-9]{2})?$') && request.resource.data.get('out1', '').matches('^([0-9]{2}:[0-9]{2})?$') && request.resource.data.get('in2', '').matches('^([0-9]{2}:[0-9]{2})?$') && request.resource.data.get('out2', '').matches('^([0-9]{2}:[0-9]{2})?$');

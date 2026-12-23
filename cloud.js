@@ -1,5 +1,5 @@
 // Sincronização entre aparelhos pelo Firestore, sem login.
-// Os serviços ficam em oficinas/{código}/servicos. O código é secreto (128 bits aleatórios): quem o tem acessa os dados.
+// Os serviços ficam em oficinas/{código}/servicos e as fotos em oficinas/{código}/fotos. O código é secreto (128 bits aleatórios): quem o tem acessa os dados.
 // O Firestore guarda uma cópia no aparelho: funciona sem internet e envia as mudanças quando a conexão volta.
 // A configuração abaixo é pública por natureza; as regras estão em firestore.rules.
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
@@ -71,6 +71,15 @@ const cloud = {
     }
     return Promise.all(commits);
   },
+  // Grava uma foto. Devolve a promessa do envio, ou null se o banco não carregou.
+  putPhoto(id, when, image) {
+    return this._check() ? this._write(b => b.set(this._photo(`${id}_${when}`), { serviceId: id, when, image, updatedAt: Date.now() })) : null;
+  },
+  removePhoto(id, when) {
+    if (!this._check()) return false;
+    this._write(b => b.delete(this._photo(`${id}_${when}`))).catch(() => {});
+    return true;
+  },
   _check() {
     if (!this.ready) toast('Nada foi salvo: o banco não carregou. Verifique a internet e abra o app de novo.');
     return this.ready;
@@ -100,7 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const [app, store] = await Promise.all(['app', 'firestore'].map(n => import(`${FIREBASE_SDK}/firebase-${n}.js`)));
     F = store;
-    db = F.initializeFirestore(app.initializeApp(FIREBASE_CONFIG), { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+    db = F.initializeFirestore(app.initializeApp(FIREBASE_CONFIG), { localCache: F.persistentLocalCache({ cacheSizeBytes: 200 * 1024 * 1024, tabManager: F.persistentMultipleTabManager() }) });
   } catch (err) {
     console.error(err);
     setStatus('Banco não carregou: verifique a internet', false);
@@ -114,6 +123,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   cloud._punch = (day, code = cloud.code) => F.doc(db, 'oficinas', code, 'ponto', day);
   const settings = code => F.collection(db, 'oficinas', code, 'ajustes');
   cloud._settings = (code = cloud.code) => F.doc(db, 'oficinas', code, 'ajustes', 'loja');
+  const photosOf = code => F.collection(db, 'oficinas', code, 'fotos');
+  const ofService = (id, code) => F.query(photosOf(code), F.where('serviceId', '==', id));
+  cloud._photo = (id, code = cloud.code) => F.doc(db, 'oficinas', code, 'fotos', id);
+  // As fotos são pesadas: cada aparelho só baixa as do serviço que está aberto.
+  cloud.watchPhotos = (id, show) => F.onSnapshot(ofService(id, cloud.code), { includeMetadataChanges: true }, snap => {
+    show(Object.fromEntries(snap.docs.map(d => d.data()).filter(p => String(p.image).startsWith('data:image/')).map(p => [p.when, p.image])), snap.metadata);
+  }, err => { console.error('Fotos:', err); show({}, { fromCache: true }); });
+  cloud.hasPhoto = async (id, when) => (await F.getDocsFromServer(ofService(id, cloud.code))).docs.some(d => d.data().when === when);
+  // Copia as fotos de um código para outro, poucas por vez. Nos serviços que já existem lá, só as que faltam.
+  async function copyPhotos(from, to, shared = new Set()) {
+    const ids = [];
+    let last = null;
+    for (;;) {
+      const { docs } = await F.getDocsFromServer(F.query(photosOf(from), ...(last ? [F.startAfter(last)] : []), F.limit(10)));
+      if (!docs.length) return ids;
+      last = docs[docs.length - 1];
+      const copies = [];
+      for (const d of docs) {
+        const p = d.data(), there = shared.has(p.serviceId) ? (await F.getDocsFromServer(ofService(p.serviceId, to))).docs : [];
+        if (!there.some(x => x.data().when === p.when)) copies.push([d.id, p]);
+        ids.push(d.id);
+      }
+      if (copies.length) await cloud._write(b => copies.forEach(([id, p]) => b.set(cloud._photo(id, to), p)));
+    }
+  }
   cloud._write = fill => {
     const batch = F.writeBatch(db);
     fill(batch);
@@ -191,9 +225,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         F.getDocsFromServer(services(code)).then(s => s.docs.map(toService)), F.getDocsFromServer(punches(code)).then(toPunches)]);
       if (!target.length && !confirm('Este código ainda não tem nenhum serviço. Confira se é o do outro aparelho. Conectar mesmo assim?')) return;
       const mine = state.services, myPunches = state.punches;
-      if ((mine.length || Object.keys(myPunches).length) && !confirm(`Os ${mine.length} serviço(s) e o ponto deste aparelho serão juntados aos do outro. Continuar?`)) return;
+      if ((mine.length || Object.keys(myPunches).length) && !confirm(`Os ${mine.length} serviço(s), as fotos e o ponto deste aparelho serão juntados aos do outro. Continuar?`)) return;
       await cloud.merge(mine, target, code).done;
       await cloud.mergePunches(myPunches, targetPunches, code);
+      await copyPhotos(cloud.code, code, new Set(target.map(x => x.id)));
       connect(code);
       $('#joinCode').value = '';
       toast('Aparelho conectado.');
@@ -204,22 +239,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Se o código vazar: move tudo para um código novo e esvazia o antigo.
-  $('#newCode').onclick = async () => {
+  $('#newCode').onclick = async e => {
+    const button = e.currentTarget;
     if (!online) return toast('Conecte à internet para trocar o código.');
     if (!confirm('Criar um código novo? O atual deixa de funcionar e você terá que conectar os outros aparelhos de novo.')) return;
     const code = newUid(), old = cloud.code;
     const items = [...state.services.map(x => [id => cloud._doc(x.id, id), cloud._data(x)]), ...Object.entries(state.punches).map(([day, p]) => [id => cloud._punch(day, id), p]),
       ...(state.settings ? [[id => cloud._settings(id), state.settings]] : [])];
+    let moved;
+    button.disabled = true;
     try {
+      moved = await copyPhotos(old, code); // antes dos serviços: se falhar aqui, nada mudou
       for (let i = 0; i < items.length; i += 200) {
         await cloud._write(b => items.slice(i, i + 200).forEach(([ref, data]) => {
           b.set(ref(code), data);
           b.delete(ref(old));
         }));
       }
-    } catch { return; }
+    } catch (err) {
+      console.error(err);
+      return toast('Não foi possível trocar o código. Verifique a internet e tente de novo.');
+    } finally { button.disabled = false; }
     connect(code);
     toast('Código trocado. Conecte os outros aparelhos com o novo.');
+    for (let i = 0; i < moved.length; i += 200) cloud._write(b => moved.slice(i, i + 200).forEach(id => b.delete(cloud._photo(id, old)))).catch(() => {});
   };
   $('#joinForm').onsubmit = e => { e.preventDefault(); join($('#joinCode').value); };
   $('#showCode').onclick = e => {
