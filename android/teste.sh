@@ -31,8 +31,10 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uia
 if adb shell cat /sdcard/u.xml | grep -q 'Agora não'; then tapx 'Agora não'; fi
 # AnyDesk: primeiro sem ele instalado, depois com um aplicativo falso de mesmo nome.
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
-# Quantas vezes o AnyDesk apareceu na tela. Pelo registro, porque o aplicativo falso às vezes fecha sozinho logo depois.
-abriu() { adb logcat -d | grep -c 'Displayed com.anydesk.anydeskandroid'; }
+# Quantas vezes o Android aceitou abrir o AnyDesk. Pelo registro, porque o aplicativo falso às vezes fecha sozinho logo depois.
+abriu() { adb logcat -d | grep -cE 'START u0 .*cmp=com.anydesk.anydeskandroid.* result code=[0-3]'; }
+# Recém-ligado, o emulador atualiza os serviços do Google e pode fechar o app junto; se fechou, abre de novo.
+adb shell am start -W -n br.techflow.app/.MainActivity; sleep 3
 adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 800; sleep 2
 tapx 'Abrir AnyDesk'; sleep 3; shot 1b-anydesk-ausente; echo "Sem AnyDesk: $(top)"
 adb install AnyDeskFalso.apk; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 3
@@ -57,5 +59,7 @@ adb shell svc wifi disable; adb shell svc data disable
 adb shell am force-stop br.techflow.app; adb shell am start -W -n br.techflow.app/.MainActivity
 sleep 12; shot 9-sem-internet
 adb logcat -d | grep -E 'FATAL|chromium.*(ERROR|CONSOLE)|br.techflow' > telas/log.txt
-if grep -q FATAL telas/log.txt; then echo 'O app travou'; exit 1; fi
+# Só travamentos do TechFlow: a ferramenta que lê a tela também pode travar.
+adb logcat -d -b crash > telas/travamentos.txt
+if grep -qE 'Process: br\.techflow\.app|>>> br\.techflow\.app' telas/travamentos.txt; then echo 'O app travou'; exit 1; fi
 exit $falhas
