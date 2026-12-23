@@ -31,7 +31,7 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uia
 if adb shell cat /sdcard/u.xml | grep -q 'Agora não'; then tapx 'Agora não'; fi
 # AnyDesk: primeiro sem ele instalado, depois com um aplicativo falso de mesmo nome.
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
-adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 400; sleep 2
+for _ in 1 2; do adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 800; sleep 2; done
 tapx 'Abrir AnyDesk'; sleep 3; shot 1b-anydesk-ausente; echo "Sem AnyDesk: $(top)"
 adb install AnyDeskFalso.apk; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 3
 tapx 'Abrir AnyDesk'; sleep 3; shot 1c-anydesk-aberto; echo "Com AnyDesk: $(top)"
