@@ -31,14 +31,16 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uia
 if adb shell cat /sdcard/u.xml | grep -q 'Agora não'; then tapx 'Agora não'; fi
 # AnyDesk: primeiro sem ele instalado, depois com um aplicativo falso de mesmo nome.
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
+# Quantas vezes o AnyDesk apareceu na tela. Pelo registro, porque o aplicativo falso às vezes fecha sozinho logo depois.
+abriu() { adb logcat -d | grep -c 'Displayed com.anydesk.anydeskandroid'; }
 adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 800; sleep 2
 tapx 'Abrir AnyDesk'; sleep 3; shot 1b-anydesk-ausente; echo "Sem AnyDesk: $(top)"
 adb install AnyDeskFalso.apk; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 3
 tapx 'Abrir AnyDesk'; sleep 3; shot 1c-anydesk-aberto; echo "Com AnyDesk: $(top)"
-top | grep -q com.anydesk.anydeskandroid || { echo 'O AnyDesk não abriu'; falhas=1; }
+n=$(abriu); [ "$n" -ge 1 ] || { echo 'O AnyDesk não abriu'; falhas=1; }
 adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
 tapx android.widget.EditText; adb shell input text 123456789; sleep 1; shot 1d-anydesk-digitado; adb shell input keyevent 66; sleep 3; shot 1d-anydesk-numero; echo "Com número: $(top)"
-top | grep -q com.anydesk.anydeskandroid || { echo 'O AnyDesk não abriu com o número'; falhas=1; }
+[ "$(abriu)" -gt "$n" ] || { echo 'O AnyDesk não abriu com o número'; falhas=1; }
 adb shell am force-stop com.anydesk.anydeskandroid; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
 tapx Serviços; tapx Filtros; shot 1e-servicos
 tapx Ajustes; shot 2-ajustes
