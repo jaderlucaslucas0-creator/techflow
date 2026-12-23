@@ -52,6 +52,7 @@ function renderReport() {
     const [from, to] = PERIODS[b.dataset.period](now).map(isoDate);
     b.setAttribute('aria-pressed', from === start && to === end);
   });
+  renderSummary();
 }
 
 function reportCsv(list) {

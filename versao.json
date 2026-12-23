@@ -1,7 +1,8 @@
 {
-  "versao": "1.11",
+  "versao": "1.12",
   "data": "2026-12-22",
   "novidades": [
+    "Resumo do mês para o chefe, em Relatórios",
     "Botão Concluir dentro do serviço",
     "Tela inicial começa pelo que falta resolver",
     "Filtros recolhidos e com nome no celular",
