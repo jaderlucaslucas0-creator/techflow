@@ -55,7 +55,8 @@ tapx 'Escolher foto'; sleep 3; shot 1f-escolher; tapx 'Photo taken'; sleep 4; sh
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
 adb shell cat /sdcard/u.xml | grep -q 'Foto pronta' || { echo 'A foto não foi carregada'; falhas=1; }
 # Câmera: toca no botão, tira a foto e confirma.
-tapx 'Tirar foto'; sleep 6; shot 1h-camera; echo "Câmera: $(top)"; tapx Shutter; sleep 4; shot 1i-tirada; tapx Done; sleep 5; shot 1j-foto-camera
+adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*4/10)) 800; sleep 2 # a foto escolhida empurra os botões para baixo
+tapx 'Tirar foto'; sleep 8; shot 1h-camera; adb shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1; adb pull /sdcard/c.xml telas/camera.xml >/dev/null 2>&1; echo "Câmera: $(top)"; tapx Shutter; sleep 4; shot 1i-tirada; tapx Done; sleep 5; shot 1j-foto-camera
 tapx Ajustes; shot 2-ajustes
 tapx Escuro; shot 3-escuro
 adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H/5)) 400; sleep 2; shot 4-ajustes-fim
