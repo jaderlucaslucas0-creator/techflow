@@ -23,6 +23,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
+import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -36,6 +39,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> pickCallback;
     private String pendingFile;
+    private Uri cameraUri; // foto sendo tirada
 
     @Override
     protected void onCreate(Bundle state) {
@@ -72,6 +76,10 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (request == PICK_FILE && cameraUri != null) {
+            uri = result == RESULT_OK ? cameraUri : null;
+            cameraUri = null;
+        }
         if (request == PICK_FILE && pickCallback != null) {
             pickCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
             pickCallback = null;
@@ -181,10 +189,25 @@ public class MainActivity extends Activity {
             if (pickCallback != null) pickCallback.onReceiveValue(null);
             pickCallback = callback;
             boolean photo = params.getAcceptTypes().length > 0 && params.getAcceptTypes()[0].startsWith("image/");
+            if (photo && params.isCaptureEnabled() && camera()) return true;
             if (photo && Build.VERSION.SDK_INT >= 33 && pick(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"))) return true;
             if (photo && pick(new Intent(Intent.ACTION_PICK).setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*"))) return true;
             if (pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(photo ? "image/*" : "*/*"))) return true;
             pickCallback = null;
+            return false;
+        }
+
+        /** Abre a câmera, que grava a foto em um arquivo temporário do aplicativo. */
+        private boolean camera() {
+            File file = new File(getCacheDir(), "fotos/foto.jpg");
+            file.getParentFile().mkdirs();
+            file.delete();
+            cameraUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fotos", file);
+            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, cameraUri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("", cameraUri));
+            if (pick(i)) return true;
+            cameraUri = null;
             return false;
         }
 

@@ -43,15 +43,18 @@ const photoError = err => {
 
 // Parte do detalhe do serviço. As imagens entram depois, em fillPhotos.
 const photoBox = x => `<div class="pay-box photo-box" id="photoBox" data-photos="${esc(x.id)}"><strong>Antes e depois</strong><div class="photo-pair"></div><small>As fotos ficam só neste aparelho.</small></div>`;
-const photoPick = (when, text) => `<label class="secondary-btn photo-pick">${text}<input type="file" accept="image/*" data-photo="${when}"></label>`;
+// Celular e tablet abrem a câmera direto; no aplicativo Android, a partir do 1.2 (número 3).
+const hasCamera = () => window.TechFlowAndroid ? Number(window.TechFlowAndroid.versao?.() || 1) >= 3 : matchMedia('(pointer: coarse)').matches;
+const photoPick = (when, text, camera) => `<label class="secondary-btn photo-pick">${text}<input type="file" accept="image/*"${camera ? ' capture="environment"' : ''} data-photo="${when}"></label>`;
+const photoPicks = (when, camera, other) => hasCamera() ? photoPick(when, camera, true) + photoPick(when, 'Galeria') : photoPick(when, other);
 async function fillPhotos(id) {
   let pair;
   try { pair = await photos.pair(id); } catch (err) { console.warn('Fotos:', err); pair = {}; }
   const box = $('#photoBox');
   if (box?.dataset.photos !== id) return pair; // já abriu outro serviço
   const slot = (when, title) => `<figure><figcaption>${title}</figcaption>${pair[when]
-    ? `<button type="button" class="photo-open" data-zoom="${when}" aria-label="Ampliar a foto: ${title}"><img src="${esc(pair[when])}" alt="${title}"></button><div class="photo-actions">${photoPick(when, 'Trocar')}<button type="button" class="secondary-btn" data-unphoto="${when}">Apagar</button></div>`
-    : photoPick(when, '+ Adicionar foto')}</figure>`;
+    ? `<button type="button" class="photo-open" data-zoom="${when}" aria-label="Ampliar a foto: ${title}"><img src="${esc(pair[when])}" alt="${title}"></button><div class="photo-actions">${photoPicks(when, 'Tirar outra', 'Trocar')}<button type="button" class="secondary-btn" data-unphoto="${when}">Apagar</button></div>`
+    : photoPicks(when, 'Tirar foto', '+ Adicionar foto')}</figure>`;
   box.querySelector('.photo-pair').innerHTML = slot('antes', 'Como estava') + slot('depois', 'Como ficou');
   return pair;
 }
@@ -77,10 +80,11 @@ async function savePhotos(x, finished) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const field = $('#newPhoto'), preview = $('#newPhotoPreview'), info = $('#newPhotoInfo'), zoom = $('#photoZoom');
+  const fields = [$('#newPhoto'), $('#newPhotoCamera')], preview = $('#newPhotoPreview'), info = $('#newPhotoInfo'), zoom = $('#photoZoom');
   const clear = () => { newPhoto = null; preview.hidden = true; preview.removeAttribute('src'); info.textContent = 'Escolher foto'; };
   $('#serviceForm').addEventListener('reset', clear);
-  field.onchange = async () => {
+  $('#newPhotoCameraRow').hidden = !hasCamera();
+  fields.forEach(field => { field.onchange = async () => {
     const file = field.files[0];
     if (!file) return;
     clear();
@@ -93,10 +97,11 @@ document.addEventListener('DOMContentLoaded', () => {
       preview.hidden = false;
       info.textContent = 'Foto pronta. Trocar';
     } catch (err) {
-      if (newPhoto === mine) { clear(); field.value = ''; }
+      if (newPhoto === mine) clear();
       photoError(err);
     }
-  };
+    field.value = ''; // permite escolher a mesma foto de novo
+  }; });
 
   $('#modalExtras').addEventListener('change', async e => {
     const when = e.target.dataset.photo, file = when && e.target.files[0], id = state.currentModal;

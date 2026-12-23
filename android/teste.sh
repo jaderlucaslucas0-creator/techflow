@@ -13,24 +13,26 @@ sleep 25; shot 1-inicio
 # Toca no elemento cujo texto contém $1. A página demora a informar os textos na primeira leitura, por isso tenta de novo.
 tapx() {
   local pos
-  for _ in 1 2 3 4 5 6; do
+  for _ in 1 2 3 4 5 6 7; do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
     pos=$(python3 - "$1" <<'P'
 import re,sys
-for n in re.findall(r'<node [^>]*>',open('/tmp/u.xml',encoding='utf-8').read()):
-    if sys.argv[1] in re.search(r' class="([^"]*)"',n)[1] or sys.argv[1] in re.search(r' text="([^"]*)"',n)[1] + ' ' + (re.search(r' (?:hint|content-desc)="([^"]*)"',n) or ['',''])[1]:
+xml=open('/tmp/u.xml',encoding='utf-8').read()
+# O lembrete do ponto aparece conforme a hora e cobre a tela: fecha antes de procurar o resto.
+alvo='Agora não' if 'Agora não' in xml else sys.argv[1]
+if alvo!=sys.argv[1]: print('ponto',end=' ')
+for n in re.findall(r'<node [^>]*>',xml):
+    if alvo in re.search(r' class="([^"]*)"',n)[1] or alvo in re.search(r' text="([^"]*)"',n)[1] + ' ' + (re.search(r' (?:hint|content-desc)="([^"]*)"',n) or ['',''])[1]:
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 )
+    if [ "${pos#ponto }" != "$pos" ]; then adb shell input tap ${pos#ponto }; sleep 3; continue; fi
     if [ -n "$pos" ]; then adb shell input tap $pos; sleep 3; return; fi
     sleep 2
   done
   echo "Não encontrei o botão: $1"; falhas=1
 }
 falhas=0
-# O lembrete do ponto pode aparecer, conforme a hora.
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-if adb shell cat /sdcard/u.xml | grep -q 'Agora não'; then tapx 'Agora não'; fi
 # AnyDesk: primeiro sem ele instalado, depois com um aplicativo falso de mesmo nome.
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
 # Quantas vezes o Android aceitou abrir o AnyDesk. Pelo registro, porque o aplicativo falso às vezes fecha sozinho logo depois.
@@ -52,6 +54,8 @@ tapx 'Novo Serviço'; for _ in 1 2; do adb shell input swipe $((W/2)) $((H*7/10)
 tapx 'Escolher foto'; sleep 3; shot 1f-escolher; tapx 'Photo taken'; sleep 4; shot 1g-foto
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
 adb shell cat /sdcard/u.xml | grep -q 'Foto pronta' || { echo 'A foto não foi carregada'; falhas=1; }
+# Câmera: toca no botão, tira a foto e confirma.
+tapx 'Tirar foto'; sleep 6; shot 1h-camera; echo "Câmera: $(top)"; tapx Shutter; sleep 4; shot 1i-tirada; tapx Done; sleep 5; shot 1j-foto-camera
 tapx Ajustes; shot 2-ajustes
 tapx Escuro; shot 3-escuro
 adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H/5)) 400; sleep 2; shot 4-ajustes-fim
