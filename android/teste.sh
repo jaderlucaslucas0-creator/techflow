@@ -5,6 +5,7 @@ mkdir -p telas
 shot() { adb exec-out screencap -p > "telas/$1.png"; }
 size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
 adb install TechFlow.apk
+adb shell screencap -p /sdcard/Download/fototeste.png
 adb logcat -c
 adb shell am start -W -n br.techflow.app/.MainActivity
 sleep 25; shot 1-inicio
@@ -45,6 +46,11 @@ tapx android.widget.EditText; adb shell input text 123456789; sleep 1; shot 1d-a
 [ "$(abriu)" -gt "$n" ] || { echo 'O AnyDesk não abriu com o número'; falhas=1; }
 adb shell am force-stop com.anydesk.anydeskandroid; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
 tapx Serviços; tapx Filtros; shot 1e-servicos
+# Escolhe uma foto no formulário, sem salvar o serviço.
+tapx 'Novo Serviço'; for _ in 1 2; do adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*4/10)) 800; sleep 2; done
+tapx 'Escolher foto'; sleep 3; shot 1f-escolher; tapx fototeste; sleep 4; shot 1g-foto
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; sleep 2; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+adb shell cat /sdcard/u.xml | grep -q 'Foto pronta' || { echo 'A foto não foi carregada'; falhas=1; }
 tapx Ajustes; shot 2-ajustes
 tapx Escuro; shot 3-escuro
 adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H/5)) 400; sleep 2; shot 4-ajustes-fim

@@ -1,7 +1,8 @@
 {
-  "versao": "1.13",
+  "versao": "1.14",
   "data": "2026-12-22",
   "novidades": [
+    "Fotos de antes e depois do equipamento, mostradas ao concluir",
     "Botão Refazer mensagem, no serviço e no resumo do chefe",
     "Resumo do mês para o chefe, em Relatórios",
     "Botão Concluir dentro do serviço",

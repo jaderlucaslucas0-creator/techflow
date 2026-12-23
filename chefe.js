@@ -30,9 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#modalExtras').addEventListener('submit', e => {
     e.preventDefault();
     const x = state.services.find(s => s.id === state.currentModal);
-    if (!x || !cloud.save({ ...x, amount: Number($('#quickValue').value), updatedAt: Date.now() })) return;
+    if (!x) return;
+    const priced = { ...x, amount: Number($('#quickValue').value), updatedAt: Date.now() };
+    if (!cloud.save(priced)) return;
     toast('Valor salvo.');
-    setTimeout(() => openModal(x.id)); // reabre com o valor na mensagem do cliente
+    showSaved(priced); // reabre com o valor na mensagem do cliente
   });
   $('#modalExtras').addEventListener('click', e => {
     const x = state.services.find(s => s.id === state.currentModal);

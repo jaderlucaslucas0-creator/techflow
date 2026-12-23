@@ -1,7 +1,7 @@
 // Atualizações do app. Ao publicar uma versão nova, mude o número em três lugares:
 // APP_VERSION aqui, "versao" em versao.json e CACHE em sw.js.
 // "apk" em versao.json só aumenta quando o aplicativo Android precisa ser baixado de novo.
-const APP_VERSION = '1.13';
+const APP_VERSION = '1.14';
 const APK_URL = 'https://github.com/jaderlucaslucas0-creator/techflow/releases/latest/download/TechFlow.apk';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ['#serviceForm', '#pinSettings', '#punchForm'].forEach(f => $(f).addEventListener('reset', () => { dirty = false; }));
   ['#shopForm', '#joinForm', '#msgForm', '#bossForm'].forEach(f => $(f).addEventListener('submit', () => { dirty = false; }));
   document.addEventListener('click', e => {
-    if (e.target.closest('#importData, #exportData, #printReport, #receiptBtn, #reportSheet, #punchPrint')) waitUntil = performance.now() + 2 * IDLE;
+    if (e.target.closest('.photo-pick, #importData, #exportData, #printReport, #receiptBtn, #reportSheet, #punchPrint')) waitUntil = performance.now() + 2 * IDLE;
   }, true);
   const busy = () => dirty || $('#pinInput').value || $('#pinCode').value || $('#serviceId').value || $('#serviceModal').classList.contains('open') || performance.now() < waitUntil;
   async function autoUpdate(returned) {
