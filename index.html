@@ -27,6 +27,7 @@
         <button class="nav-link active" data-view="dashboard"><i>◫</i> Dashboard</button>
         <button class="nav-link" data-view="new-service"><i>＋</i> Novo Serviço</button>
         <button class="nav-link" data-view="services"><i>▤</i> Serviços</button>
+        <button class="nav-link desk-only" data-view="clients"><i>◉</i> Clientes</button>
         <button class="nav-link" data-view="reports"><i>◔</i> Relatórios</button>
         <button class="nav-link" data-view="settings"><i>⚙&#xFE0E;</i> <span>Ajustes</span></button>
       </nav>
@@ -43,6 +44,7 @@
           <article class="stat-card highlight"><div class="stat-icon navy">R$</div><div><span>Total recebido</span><strong id="totalRevenue">R$ 0,00</strong><small>Concluídos e já pagos</small></div></article>
           <button type="button" class="stat-card due-card" id="dueCard"><div class="stat-icon amber">!</div><div><span>A receber</span><strong id="totalDue">R$ 0,00</strong><small id="dueCount">Ninguém devendo</small></div></button>
         </div>
+        <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">PRAZOS</p><h2 id="dueTitle">Tudo em dia</h2></div></div><div id="dueList"></div><p class="data-text" id="dueNone"></p></section>
         <section class="panel punch-panel"><div class="panel-head"><div><p class="eyebrow">REGISTRO DE PONTO</p><h2>Ponto de hoje</h2></div><button type="button" class="text-btn" data-goto="punches">Ver ponto →</button></div>
           <div class="punch-today" id="punchToday"></div>
           <div class="punch-foot"><span id="punchSum"></span><button type="button" class="primary-btn" id="punchOpen">Bater ponto</button></div></section>
@@ -60,7 +62,7 @@
           <input type="hidden" id="serviceId" />
           <div class="form-section-title">Dados do atendimento</div>
           <div class="form-grid">
-            <label class="full">Nome do cliente <b>*</b><input id="clientName" required placeholder="Digite o nome do cliente" autocomplete="off"></label>
+            <label class="full">Nome do cliente <b>*</b><input id="clientName" required placeholder="Digite o nome do cliente" autocomplete="off"></label><div class="full suggest" id="clientSuggest" aria-label="Clientes encontrados" hidden></div>
             <label class="full">WhatsApp do cliente <input id="phone" type="tel" inputmode="tel" maxlength="25" placeholder="Ex.: (11) 91234-5678 (opcional)" autocomplete="off"></label>
             <label>Tipo de equipamento <b>*</b><select id="equipment" required><option value="Computador">Computador</option><option value="Notebook">Notebook</option><option value="Impressora">Impressora</option><option value="Serviço prestado">Serviço prestado</option><option value="Atendimento remoto">Atendimento remoto</option></select></label>
             <label>Marca / modelo <input id="model" placeholder="Ex.: Dell Inspiron 15"></label>
@@ -72,9 +74,11 @@
             <label class="full">Serviço prestado <b>*</b><textarea id="serviceDescription" required placeholder="Descreva o serviço realizado, diagnóstico e solução aplicada"></textarea></label>
             <label class="full">Peças utilizadas <input id="parts" placeholder="Ex.: SSD 480GB, cabo flat (opcional)"></label>
             <label>Valor do serviço <div class="money-input"><span>R$</span><input id="amount" type="number" min="0" step="0.01" placeholder="0,00"></div></label>
+            <label>Custo das peças (só você vê) <div class="money-input"><span>R$</span><input id="cost" type="number" min="0" step="0.01" placeholder="Opcional"></div></label>
             <label>Forma de pagamento <select id="payment"><option value="Pendente">Ainda não pagou (pendente)</option><option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão de crédito">Cartão de crédito</option><option value="Cartão de débito">Cartão de débito</option><option value="Transferência">Transferência</option></select></label>
             <label>Status <select id="status"><option value="Em andamento">Em andamento</option><option value="Aguardando peça">Aguardando peça</option><option value="Concluído">Concluído</option><option value="Entregue">Entregue</option></select></label>
             <label>Data de entrada <b>*</b><input id="entryDate" type="date" required></label>
+            <label>Prazo prometido <input id="dueDate" type="date"></label>
             <label>Data de entrega <input id="deliveryDate" type="date"></label>
           </div>
           <div class="form-actions"><button type="button" class="secondary-btn" id="cancelEdit">Cancelar</button><button type="submit" class="primary-btn">Salvar serviço <span>→</span></button></div>
@@ -82,9 +86,14 @@
       </section>
 
       <section id="services" class="view">
-        <div class="section-heading"><div><p class="eyebrow">ORDENS DE SERVIÇO</p><h2>Serviços registrados</h2></div><button class="primary-btn" data-goto="new-service">＋ Novo serviço</button></div>
+        <div class="section-heading"><div><p class="eyebrow">ORDENS DE SERVIÇO</p><h2>Serviços registrados</h2></div><div class="data-actions"><button type="button" class="secondary-btn" data-goto="clients">Clientes</button><button class="primary-btn" data-goto="new-service">＋ Novo serviço</button></div></div>
         <div class="panel filters"><div class="filter-search">⌕<input id="searchService" placeholder="Pesquisar por nome do cliente"></div><select id="filterEquipment"><option value="">Todos os equipamentos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option><option>Atendimento remoto</option></select><select id="filterStatus"><option value="">Todos os status</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select><select id="filterPayment" aria-label="Pagamento"><option value="">Todos os pagamentos</option><option value="due">A receber</option><option value="paid">Recebidos</option></select><input id="filterStart" type="date" title="Data inicial"><input id="filterEnd" type="date" title="Data final"></div>
         <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>STATUS</th><th>DATA</th><th></th></tr></thead><tbody id="serviceTable"></tbody></table></div><div id="emptyServices" class="empty-state"><div>◫</div><h3>Nenhum serviço encontrado</h3><p>Registre uma ordem de serviço para começar.</p></div></div>
+      </section>
+
+      <section id="clients" class="view">
+        <div class="section-heading"><div><p class="eyebrow">CADASTRO</p><h2>Seus clientes</h2></div><button type="button" class="primary-btn" data-goto="new-service">＋ Novo serviço</button></div>
+        <section class="panel client-panel"><input id="searchClient" type="search" placeholder="Pesquisar por nome ou telefone" aria-label="Pesquisar cliente" autocomplete="off"><p class="data-text" id="clientCount"></p><div id="clientList"></div></section>
       </section>
 
       <section id="reports" class="view">
@@ -92,7 +101,7 @@
         <div class="report-periods" id="reportPeriods" role="group" aria-label="Período"><button type="button" data-period="today">Hoje</button><button type="button" data-period="week">Esta semana</button><button type="button" data-period="month">Este mês</button><button type="button" data-period="last">Mês passado</button><button type="button" data-period="year">Este ano</button><button type="button" data-period="all">Tudo</button></div>
         <div class="panel report-filters"><div class="filter-field"><label for="reportStart">Período inicial</label><input id="reportStart" type="date"></div><div class="filter-field"><label for="reportEnd">Período final</label><input id="reportEnd" type="date"></div><div class="filter-field"><label for="reportClient">Cliente</label><input id="reportClient" placeholder="Todos os clientes"></div><div class="filter-field"><label for="reportEquipment">Equipamento</label><select id="reportEquipment"><option value="">Todos</option><option>Computador</option><option>Notebook</option><option>Impressora</option><option>Serviço prestado</option><option>Atendimento remoto</option></select></div><div class="filter-field"><label for="reportStatus">Status</label><select id="reportStatus"><option value="">Todos</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluído</option><option>Entregue</option></select></div><div class="filter-field"><label for="reportPayment">Pagamento</label><select id="reportPayment"><option value="">Todos</option><option value="paid">Recebidos</option><option value="due">A receber</option></select></div></div>
         <div id="reportPrintArea"><div class="report-header print-only"><h1 id="reportTitle"></h1><p id="reportPrintDate"></p></div>
-          <div class="report-stats"><div><span>Total recebido</span><strong id="reportRevenue">R$ 0,00</strong></div><div><span>A receber</span><strong id="reportDue">R$ 0,00</strong></div><div><span>Serviços</span><strong id="reportCount">0</strong></div><div><span>Média por serviço pago</span><strong id="reportAverage">R$ 0,00</strong></div></div>
+          <div class="report-stats"><div><span>Total recebido</span><strong id="reportRevenue">R$ 0,00</strong></div><div><span>Lucro</span><strong id="reportProfit">R$ 0,00</strong><small id="reportNoCost"></small></div><div><span>A receber</span><strong id="reportDue">R$ 0,00</strong></div><div><span>Serviços</span><strong id="reportCount">0</strong></div><div><span>Média por serviço pago</span><strong id="reportAverage">R$ 0,00</strong></div></div>
           <div class="report-groups"><section class="panel"><h2>Recebido por mês</h2><div id="reportMonths"></div></section><section class="panel"><h2>Forma de pagamento</h2><div id="reportMethods"></div></section><section class="panel"><h2>Tipo de equipamento</h2><div id="reportTypes"></div></section></div>
           <p class="report-note">O período segue a data de entrada do serviço.</p>
           <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>EQUIPAMENTO</th><th>SERVIÇO PRESTADO</th><th>VALOR</th><th>ENTRADA</th><th>STATUS</th></tr></thead><tbody id="reportTable"></tbody></table></div><div id="emptyReport" class="empty-state"><div>◔</div><h3>Sem dados para este relatório</h3><p>Ajuste os filtros ou registre novos serviços.</p></div></div></div>
@@ -117,7 +126,7 @@
         </section>
         <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">RECIBO</p><h2>Dados da loja</h2></div></div>
-          <p class="data-text">Aparecem no recibo e na ordem de serviço em PDF. Ficam só neste aparelho: preencha também no outro.</p>
+          <p class="data-text">Aparecem no recibo e na ordem de serviço em PDF. São os mesmos em todos os seus aparelhos.</p>
           <form id="shopForm"><div class="form-grid">
             <label class="full">Nome da loja <b>*</b><input id="shopName" required maxlength="80" autocomplete="organization"></label>
             <label>CNPJ ou CPF <input id="shopDocument" maxlength="40" placeholder="Opcional" autocomplete="off"></label>
@@ -128,12 +137,12 @@
         </section>
         <section class="panel settings-panel data-panel">
           <div class="panel-head"><div><p class="eyebrow">WHATSAPP</p><h2>Mensagens prontas</h2></div></div>
-          <p class="data-text">Ficam só neste aparelho. As palavras entre chaves são trocadas pelos dados do serviço, e a linha some quando o dado está vazio.</p>
+          <p class="data-text">São as mesmas em todos os seus aparelhos. As palavras entre chaves são trocadas pelos dados do serviço, e a linha some quando o dado está vazio.</p>
           <form id="msgForm">
             <label class="settings-label" for="pixKey">Chave Pix para cobranças</label><div class="code-row"><input id="pixKey" maxlength="100" placeholder="Opcional" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <label class="settings-label" for="msgTemplate">Mensagem</label><div class="code-row"><select id="msgTemplate"></select></div>
             <textarea id="msgText" rows="6" maxlength="1000" required aria-label="Texto da mensagem"></textarea>
-            <p class="data-text msg-words">Você pode usar: {cliente} {aparelho} {defeito} {servico} {valor} {falta} {pix} {pagamento} {ordem} {garantia} {loja} {pronto} {andamento}. {falta} é o valor que falta pagar.</p>
+            <p class="data-text msg-words">Você pode usar: {cliente} {aparelho} {defeito} {servico} {valor} {falta} {pix} {pagamento} {ordem} {garantia} {loja} {pronto} {andamento} {prazo}. {falta} é o valor que falta pagar.</p>
             <div class="data-actions"><button type="submit" class="primary-btn">Salvar</button><button type="button" class="secondary-btn" id="msgReset">Voltar ao original</button></div>
           </form>
         </section>
@@ -186,12 +195,15 @@
   <div id="serviceModal" class="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><p class="eyebrow">ORDEM DE SERVIÇO</p><h2 id="modalClient"></h2><div id="modalDetails"></div><div id="modalExtras"></div><div class="modal-actions"><button class="secondary-btn" id="modalEdit">Editar serviço</button></div></div></div>
   <div id="punchModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="punchTitle"><div class="modal-card punch-card"><p class="eyebrow">REGISTRO DE PONTO</p><h2 id="punchTitle">Bater ponto</h2><p class="punch-clock" id="punchClock"></p><div id="punchRows"></div><button type="button" class="text-btn" id="punchLater">Agora não</button></div></div>
   <script src="anydesk.js"></script>
+  <script src="prazos.js"></script>
+  <script src="clientes.js"></script>
   <script src="cobranca.js"></script>
   <script src="mensagens.js"></script>
   <script src="relatorio.js"></script>
   <script src="app.js"></script>
   <script src="recibo.js"></script>
   <script src="ponto.js"></script>
+  <script src="ajustes.js"></script>
   <script src="cloud.js"></script>
   <script src="pwa.js"></script>
   <script src="atualizar.js"></script>

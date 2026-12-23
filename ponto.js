@@ -28,6 +28,7 @@ function nextPunch(p, time = nowTime()) {
 function shouldAsk(p, time = nowTime()) {
   const next = nextPunch(p, time), at = minutes(time), d = cleanDay(p);
   if (!next) return false;
+  if (!PUNCH_KEYS.some(k => d[k])) return at >= 300 && at < 1080; // chegada: das 5h às 18h
   if (next === 'out1') return at >= 660;
   if (next === 'in2') return !d.out1 || at - minutes(d.out1) >= 20;
   if (next === 'out2') return at >= 960;

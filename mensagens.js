@@ -1,10 +1,10 @@
-// Mensagens prontas do WhatsApp. Os textos e a chave Pix ficam só neste aparelho (localStorage).
+// Mensagens prontas do WhatsApp. Os textos e a chave Pix são sincronizados por ajustes.js.
 // Cada {palavra} é trocada pelo dado do serviço; a linha some quando o dado está vazio.
 const MESSAGES_KEY = 'techflow-mensagens';
 const MESSAGES = {
   orcamento: ['Orçamento para aprovar', 'Olá, {cliente}! Segue o orçamento para {aparelho}.\nDefeito: {defeito}\nServiço: {servico}\nValor: {valor}\nPara aprovar, responda SIM.'],
   remoto: ['Pedir o AnyDesk', 'Olá, {cliente}! Para o atendimento remoto:\n1. Baixe o AnyDesk no site oficial: https://anydesk.com\n2. Abra o programa e me envie o número que aparece na tela.\n3. Quando eu chamar, toque em Aceitar.\nPor segurança, só aceite o acesso na hora combinada comigo.'],
-  andamento: ['Em andamento', 'Olá, {cliente}! {aparelho} está {andamento}. Avisaremos quando terminar.'],
+  andamento: ['Em andamento', 'Olá, {cliente}! {aparelho} está {andamento}. Avisaremos quando terminar.\nPrevisão: {prazo}'],
   peca: ['Aguardando peça', 'Olá, {cliente}! {aparelho} está aguardando a chegada de uma peça. Avisaremos assim que houver novidade.'],
   pronto: ['Pronto', 'Olá, {cliente}! {aparelho} está {pronto}.\nValor: {falta}\nChave Pix: {pix}'],
   cobranca: ['Cobrança', 'Olá, {cliente}! Passando para lembrar do pagamento de {falta} referente a {aparelho}.\nChave Pix: {pix}'],
@@ -29,7 +29,7 @@ function messageData(x) {
     andamento: service ? 'em andamento' : 'em manutenção',
     pronto: service ? 'concluído' : `pront${female ? 'a' : 'o'} para retirada`,
     defeito: x.defect, servico: x.serviceDescription, valor: value, falta: pending || '',
-    pix: pending ? messageSettings().pix : '', pagamento: x.payment, ordem: orderNumber(x),
+    pix: pending ? messageSettings().pix : '', prazo: !isDone(x) && x.dueDate ? fmtDate(x.dueDate) : '', pagamento: x.payment, ordem: orderNumber(x),
     garantia: warrantyText(x, Number(shop.shopWarranty)), loja: shop.shopName || ''
   };
 }
@@ -80,8 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const store = (key, value) => {
     const s = messageSettings();
     if (!value || value === MESSAGES[key][1]) delete s.texts[key]; else s.texts[key] = value;
-    localStorage.setItem(MESSAGES_KEY, JSON.stringify({ pix: $('#pixKey').value.trim(), texts: s.texts }));
-    renderServices();
+    return saveSettings({ pix: $('#pixKey').value.trim(), texts: s.texts });
   };
   let current = select.value;
   select.onchange = () => {
@@ -91,13 +90,13 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   $('#msgForm').onsubmit = e => {
     e.preventDefault();
-    store(select.value, text.value.trim());
+    if (!store(select.value, text.value.trim())) return;
     show();
-    toast('Mensagem salva neste aparelho.');
+    toast('Mensagem salva.');
   };
   $('#msgReset').onclick = () => {
     if (messageText(select.value) !== MESSAGES[select.value][1] && !confirm('Voltar esta mensagem ao texto original?')) return;
-    store(select.value, '');
+    if (!store(select.value, '')) return;
     show();
     toast('Texto original restaurado.');
   };

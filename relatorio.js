@@ -31,6 +31,9 @@ function renderReport() {
   $('#reportCount').textContent = list.length;
   $('#reportRevenue').textContent = money.format(total(paid));
   $('#reportDue').textContent = money.format(total(list.filter(isDue)));
+  $('#reportProfit').textContent = money.format(paid.reduce((sum, x) => sum + profit(x), 0));
+  const noCost = paid.filter(x => !hasCost(x)).length;
+  $('#reportNoCost').textContent = noCost ? `${noCost} sem custo anotado` : 'Recebido menos as peças';
   $('#reportAverage').textContent = money.format(paid.length ? total(paid) / paid.length : 0);
 
   reportBars('#reportMonths', paid, x => x.entryDate.slice(0, 7), k => /^\d{4}-\d{2}$/.test(k) ? `${k.slice(5)}/${k.slice(0, 4)}` : k, (a, b) => b[0].localeCompare(a[0]));
@@ -55,8 +58,8 @@ function reportCsv(list) {
   // O apóstrofo impede que a planilha trate um texto digitado como fórmula.
   const cell = v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
   const situation = x => isPaid(x) ? 'Recebido' : isDue(x) ? 'A receber' : 'Em aberto';
-  const rows = list.map(x => [orderNumber(x), fmtDate(x.entryDate), x.clientName, formatPhone(x.phone), x.equipment, x.model, x.serviceDescription, x.parts, x.status, x.payment, situation(x)].map(cell).concat(Number(x.amount || 0).toFixed(2).replace('.', ',')));
-  return '\ufeff' + [['Ordem', 'Entrada', 'Cliente', 'Telefone', 'Equipamento', 'Modelo', 'Serviço', 'Peças', 'Status', 'Pagamento', 'Situação', 'Valor'].map(cell), ...rows].map(r => r.join(';')).join('\r\n');
+  const rows = list.map(x => [orderNumber(x), fmtDate(x.entryDate), x.clientName, formatPhone(x.phone), x.equipment, x.model, x.serviceDescription, x.parts, x.status, x.payment, situation(x)].map(cell).concat([x.amount || 0, hasCost(x) ? x.cost : '', hasCost(x) ? profit(x) : ''].map(n => n === '' ? '' : Number(n).toFixed(2).replace('.', ','))));
+  return '\ufeff' + [['Ordem', 'Entrada', 'Cliente', 'Telefone', 'Equipamento', 'Modelo', 'Serviço', 'Peças', 'Status', 'Pagamento', 'Situação', 'Valor', 'Custo das peças', 'Lucro'].map(cell), ...rows].map(r => r.join(';')).join('\r\n');
 }
 
 document.addEventListener('DOMContentLoaded', () => {

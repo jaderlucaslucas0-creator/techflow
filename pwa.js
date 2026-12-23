@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iosHint.hidden = !isIOS || standalone;
 
   $('#exportData').onclick = () => {
-    const data = { app: 'techflow', version: 1, exportedAt: new Date().toISOString(), services: state.services, punches: state.punches };
+    const data = { app: 'techflow', version: 1, exportedAt: new Date().toISOString(), services: state.services, punches: state.punches, settings: localSettings() };
     const name = `techflow-backup-${localToday()}.json`, json = JSON.stringify(data, null, 2);
     if (window.TechFlowAndroid) return TechFlowAndroid.salvar(name, json); // aplicativo Android (pasta android/)
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
@@ -50,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
       done.catch(() => {});
       if (!cloud.ready) return;
       cloud.mergePunches(data.punches).catch(() => {});
+      const extra = missingSettings(cleanSettings(data.settings), localSettings());
+      if (Object.keys(extra).length) saveSettings(extra);
       toast(`Backup restaurado: ${added} novo(s), ${updated} atualizado(s).`);
     } catch (err) {
       console.error(err);
@@ -61,11 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function readBackup(data) {
     if (data?.app !== 'techflow' || !Array.isArray(data.services)) throw new Error('Formato desconhecido');
     const text = ['uid', 'clientName', 'phone', 'anydesk', 'equipment', 'model', 'defect', 'serviceDescription', 'parts',
-      'payment', 'status', 'entryDate', 'deliveryDate'];
+      'payment', 'status', 'entryDate', 'deliveryDate', 'dueDate'];
     const statuses = ['Em andamento', 'Aguardando peça', 'Concluído', 'Entregue'];
     return data.services.map(s => {
       const x = Object.fromEntries(text.map(k => [k, String(s[k] ?? '')]));
       x.amount = Number(s.amount) || 0;
+      if (hasCost(s)) x.cost = Number(s.cost);
       x.updatedAt = Number(s.updatedAt) || 0;
       x.createdAt = Number(s.createdAt) || Number(s.id) || 0;
       if (!/^[\w-]{1,64}$/.test(x.uid) || !x.clientName || !statuses.includes(x.status)) throw new Error('Serviço inválido');

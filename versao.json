@@ -1,13 +1,12 @@
 {
-  "versao": "1.8",
+  "versao": "1.9",
   "data": "2026-12-22",
   "novidades": [
-    "Abra o AnyDesk direto pela tela inicial",
-    "Atendimento remoto: guarde o AnyDesk do cliente e acesse com um toque",
-    "Ponto: registre chegada, almoço e saída ao abrir o app",
-    "WhatsApp: escolha a mensagem, mude os textos e use sua chave Pix",
-    "Relatório por período, com gráficos e planilha",
-    "PIN opcional para abrir o app"
+    "Prazos: veja na tela inicial o que está atrasado e o que vence",
+    "Clientes: o nome já traz telefone, AnyDesk e serviços antigos",
+    "Lucro: anote o custo das peças e veja quanto sobrou",
+    "Dados da loja, Pix e mensagens iguais em todos os aparelhos",
+    "Abra o AnyDesk direto pela tela inicial"
   ],
   "apk": 1
 }

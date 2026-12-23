@@ -16,7 +16,7 @@ tapx() {
     pos=$(python3 - "$1" <<'P'
 import re,sys
 for n in re.findall(r'<node [^>]*>',open('/tmp/u.xml',encoding='utf-8').read()):
-    if sys.argv[1] in re.search(r' text="([^"]*)"',n)[1] + ' ' + (re.search(r' (?:hint|content-desc)="([^"]*)"',n) or ['',''])[1]:
+    if sys.argv[1] in re.search(r' class="([^"]*)"',n)[1] or sys.argv[1] in re.search(r' text="([^"]*)"',n)[1] + ' ' + (re.search(r' (?:hint|content-desc)="([^"]*)"',n) or ['',''])[1]:
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 )
@@ -37,7 +37,7 @@ adb install AnyDeskFalso.apk; adb shell am start -W -n br.techflow.app/.MainActi
 tapx 'Abrir AnyDesk'; sleep 3; shot 1c-anydesk-aberto; echo "Com AnyDesk: $(top)"
 top | grep -q com.anydesk.anydeskandroid || { echo 'O AnyDesk não abriu'; falhas=1; }
 adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
-tapx 'Número do cliente'; adb shell input text 123456789; sleep 1; adb shell input keyevent 66; sleep 3; shot 1d-anydesk-numero; echo "Com número: $(top)"
+tapx android.widget.EditText; adb shell input text 123456789; sleep 1; shot 1d-anydesk-digitado; adb shell input keyevent 66; sleep 3; shot 1d-anydesk-numero; echo "Com número: $(top)"
 top | grep -q com.anydesk.anydeskandroid || { echo 'O AnyDesk não abriu com o número'; falhas=1; }
 adb shell am force-stop com.anydesk.anydeskandroid; adb shell am start -W -n br.techflow.app/.MainActivity; sleep 2
 tapx Ajustes; shot 2-ajustes

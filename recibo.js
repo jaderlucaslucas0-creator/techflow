@@ -1,5 +1,5 @@
 // Recibo / ordem de serviço em PDF, pela impressão do navegador ou do Android.
-// Os dados da loja ficam só neste aparelho (localStorage).
+// Os dados da loja são sincronizados por ajustes.js.
 const SHOP_KEY = 'techflow-loja';
 const SHOP_FIELDS = ['shopName', 'shopDocument', 'shopPhone', 'shopAddress', 'shopWarranty'];
 function shopData() {
@@ -26,7 +26,7 @@ function receiptHtml(x, shop) {
   const warranty = warrantyText(x, Number(shop.shopWarranty));
   return `<header><div><h1>${esc(shop.shopName)}</h1>${[shop.shopDocument, shop.shopPhone, shop.shopAddress].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div>
     <div class="receipt-number"><h2>${paid ? 'Recibo' : 'Ordem de serviço'}</h2><p>Nº ${esc(orderNumber(x))}</p><p>Emitido em ${new Date().toLocaleDateString('pt-BR')}</p></div></header>
-    <table>${row('Cliente', x.clientName)}${row('Telefone', formatPhone(x.phone))}${row('Equipamento', x.equipment + (x.model ? ' · ' + x.model : ''))}${row('Defeito informado', x.defect)}${row('Serviço', x.serviceDescription)}${row('Peças utilizadas', x.parts)}${row('Status', x.status)}${row('Data de entrada', x.entryDate && fmtDate(x.entryDate))}${row('Data de entrega', x.deliveryDate && fmtDate(x.deliveryDate))}</table>
+    <table>${row('Cliente', x.clientName)}${row('Telefone', formatPhone(x.phone))}${row('Equipamento', x.equipment + (x.model ? ' · ' + x.model : ''))}${row('Defeito informado', x.defect)}${row('Serviço', x.serviceDescription)}${row('Peças utilizadas', x.parts)}${row('Status', x.status)}${row('Data de entrada', x.entryDate && fmtDate(x.entryDate))}${row('Previsão de entrega', !isDone(x) && x.dueDate && fmtDate(x.dueDate))}${row('Data de entrega', x.deliveryDate && fmtDate(x.deliveryDate))}</table>
     <div class="receipt-total"><span>${paid ? `Valor recebido · ${esc(x.payment)}` : isDue(x) ? 'Valor a pagar' : 'Valor do serviço'}</span><strong>${money.format(x.amount || 0)}</strong></div>
     ${warranty ? `<p class="receipt-warranty">${warranty}</p>` : ''}
     <div class="receipt-sign">${paid ? esc(shop.shopName) : 'Assinatura do cliente'}</div>`;
@@ -62,8 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
   SHOP_FIELDS.forEach(id => { $('#' + id).value = shop[id] || ''; });
   $('#shopForm').onsubmit = e => {
     e.preventDefault();
-    localStorage.setItem(SHOP_KEY, JSON.stringify(Object.fromEntries(SHOP_FIELDS.map(id => [id, $('#' + id).value.trim()]))));
-    toast('Dados da loja salvos neste aparelho.');
+    if (saveSettings(Object.fromEntries(SHOP_FIELDS.map(id => [id, $('#' + id).value.trim()])))) toast('Dados da loja salvos.');
   };
   $('#modalExtras').addEventListener('click', e => {
     const x = state.services.find(s => s.id === state.currentModal);

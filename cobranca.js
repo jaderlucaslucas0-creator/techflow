@@ -2,6 +2,9 @@
 const isDone = x => ['Concluído', 'Entregue'].includes(x.status);
 const isDue = x => isDone(x) && x.payment === 'Pendente';
 const isPaid = x => isDone(x) && x.payment !== 'Pendente';
+// Custo das peças: vazio quer dizer que não foi anotado.
+const hasCost = x => x.cost !== undefined && x.cost !== null && x.cost !== '' && Number(x.cost) >= 0;
+const profit = x => Number(x.amount || 0) - (hasCost(x) ? Number(x.cost) : 0);
 const total = list => list.reduce((sum, x) => sum + Number(x.amount || 0), 0);
 
 // Devolve o número no formato do WhatsApp (só dígitos, com o código do país) ou '' se for inválido.

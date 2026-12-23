@@ -53,6 +53,11 @@ const cloud = {
     this._write(b => b.set(this._punch(day), { ...times, updatedAt: Date.now() }, { merge: true })).catch(() => {});
     return true;
   },
+  saveSettings(part) {
+    if (!this._check()) return false;
+    this._write(b => b.set(this._settings(), { ...part, updatedAt: Date.now() }, { mergeFields: [...Object.keys(part), 'updatedAt'] })).catch(() => {});
+    return true;
+  },
   // Junta pontos de backup ou de outro código: completa só os horários que faltam.
   mergePunches(days, existing = state.punches, code = this.code) {
     const missing = Object.entries(days || {}).filter(([day]) => /^\d{4}-\d{2}-\d{2}$/.test(day)).map(([day, p]) => {
@@ -75,6 +80,8 @@ const cloud = {
       ...Object.fromEntries(TEXT_FIELDS.map(k => [k, String(x[k] ?? '')])),
       ...(x.phone ? { phone: String(x.phone) } : {}),
       ...(anydeskId(x.anydesk) ? { anydesk: anydeskId(x.anydesk) } : {}),
+      ...(x.dueDate ? { dueDate: String(x.dueDate) } : {}),
+      ...(hasCost(x) ? { cost: Number(x.cost) } : {}),
       amount: Number(x.amount) || 0, updatedAt: Number(x.updatedAt) || 0, createdAt: Number(x.createdAt) || 0
     };
   }
@@ -89,7 +96,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.textContent = text;
     el.parentElement.querySelector('.status-dot').classList.toggle('pending', !ok);
   });
-  let F, db, stop = null, stopPunches = null, online = false;
+  let F, db, stop = null, stopPunches = null, stopSettings = null, online = false;
   try {
     const [app, store] = await Promise.all(['app', 'firestore'].map(n => import(`${FIREBASE_SDK}/firebase-${n}.js`)));
     F = store;
@@ -100,11 +107,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   const services = code => F.collection(db, 'oficinas', code, 'servicos');
-  const toService = d => ({ phone: '', anydesk: '', ...d.data(), id: d.id, uid: d.id });
+  const toService = d => ({ phone: '', anydesk: '', dueDate: '', ...d.data(), id: d.id, uid: d.id });
   cloud._doc = (id, code = cloud.code) => F.doc(db, 'oficinas', code, 'servicos', id);
   const punches = code => F.collection(db, 'oficinas', code, 'ponto');
   const toPunches = snap => Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
   cloud._punch = (day, code = cloud.code) => F.doc(db, 'oficinas', code, 'ponto', day);
+  const settings = code => F.collection(db, 'oficinas', code, 'ajustes');
+  cloud._settings = (code = cloud.code) => F.doc(db, 'oficinas', code, 'ajustes', 'loja');
   cloud._write = fill => {
     const batch = F.writeBatch(db);
     fill(batch);
@@ -119,11 +128,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   function connect(code) {
     stop?.();
     stopPunches?.();
+    stopSettings?.();
     cloud.code = code;
     localStorage.setItem(CODE_KEY, code);
     $('#syncCode').value = code;
     state.services = [];
     state.punches = {};
+    state.settings = null;
     render();
     renderPunches();
     setStatus('Conectando…', false);
@@ -148,6 +159,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.punches = toPunches(snap);
       window.dispatchEvent(new CustomEvent('techflow-ponto', { detail: !snap.metadata.fromCache })); // ponto.js
     }, err => console.error('Ponto:', err));
+    stopSettings = F.onSnapshot(settings(code), { includeMetadataChanges: true }, snap => {
+      state.settings = snap.docs.find(d => d.id === 'loja')?.data() || null;
+      window.dispatchEvent(new CustomEvent('techflow-ajustes', { detail: { data: state.settings, server: !snap.metadata.fromCache } })); // ajustes.js
+    }, err => console.error('Ajustes:', err));
   }
 
   // Serviços da versão antiga, que ficavam só neste aparelho. A cópia antiga não é apagada.
@@ -193,7 +208,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!online) return toast('Conecte à internet para trocar o código.');
     if (!confirm('Criar um código novo? O atual deixa de funcionar e você terá que conectar os outros aparelhos de novo.')) return;
     const code = newUid(), old = cloud.code;
-    const items = [...state.services.map(x => [id => cloud._doc(x.id, id), cloud._data(x)]), ...Object.entries(state.punches).map(([day, p]) => [id => cloud._punch(day, id), p])];
+    const items = [...state.services.map(x => [id => cloud._doc(x.id, id), cloud._data(x)]), ...Object.entries(state.punches).map(([day, p]) => [id => cloud._punch(day, id), p]),
+      ...(state.settings ? [[id => cloud._settings(id), state.settings]] : [])];
     try {
       for (let i = 0; i < items.length; i += 200) {
         await cloud._write(b => items.slice(i, i + 200).forEach(([ref, data]) => {
